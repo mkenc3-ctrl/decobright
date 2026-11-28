@@ -1,0 +1,17 @@
+{
+  "name": "데코브라이트 인맥 관리",
+  "short_name": "인맥 관리",
+  "description": "처음 만난 분과 인연을 이어 가는 메시지 순서표 (다음 날·3일·1주·2주·매달)",
+  "lang": "ko",
+  "id": "deco-rel",
+  "start_url": "rel.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F4F1EA",
+  "theme_color": "#1E2A44",
+  "icons": [
+    { "src": "icons/app-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

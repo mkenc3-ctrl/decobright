@@ -270,11 +270,12 @@ body.home::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:no
   </nav>
   <h2 class="grp" id="favH" hidden>⭐ 자주 여는 화면</h2>
   <nav class="menu tiles" id="fav" aria-label="자주 여는 화면" hidden></nav>
-  <h2 class="grp fold">고객·일정 <small>3가지</small></h2>
+  <h2 class="grp fold">고객·일정 <small>4가지</small></h2>
   <nav class="menu tiles" aria-label="고객·일정">
     <a href="call.html"><i aria-hidden="true">📞</i><b>전화 상담 접수</b><span>통화하며 적기 → 고객·상담 기록·실측 일정 한 번에</span></a>
     <a href="customers.html"><i aria-hidden="true">👥</i><b>고객 관리</b><span id="ccnt">상담 기록·견적·시공 내역</span></a>
     <a href="calendar.html"><i aria-hidden="true">📅</i><b>시공 달력</b><span>시공·실측·상담 일정</span></a>
+    <a href="rel.html"><i aria-hidden="true">🤝</i><b>인맥 관리</b><span id="relcnt">처음 만난 분께 다음 날·3일·1주·2주·매달 메시지</span></a>
   </nav>
   <h2 class="grp fold">현장 작업 <small>5가지</small></h2>
   <nav class="menu tiles" aria-label="현장 작업">
@@ -316,6 +317,7 @@ body.home::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:no
 </div>
 <script src="common.js"></script>
 <script src="sync.js"></script>
+<script src="rel-core.js"></script>
 <script>
 (function () {
   var CASES = [['round-wide','무몰딩 라운드 우물 · 간접조명'],['square-warm','사각 우물 간접조명 · 실링팬'],['round-fan','라운드 우물 · 화이트 실링팬'],['curtain-fan','커튼박스 간접조명 · 실링팬'],['cove-kitchen','우물 간접조명 · 주방 매립등'],['room-fan','방 커튼박스 · 실링팬'],['line','마그네틱 라인조명'],['bath','욕실 거울장 간접조명']];
@@ -351,6 +353,7 @@ body.home::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:no
       L.filter(function (q) { return q.status === '완료' && (q.totals && q.totals.total || 0) - (q.pays || []).reduce(function (a, p) { return a + (+p.amt || 0); }, 0) > 0; }).slice(0, 3).forEach(function (q) {
         T.push(['💰 시공 끝, 잔금 받기: ' + ((q.cust && q.cust.name) || q.no), '수금 ›', 'stats.html#pay']); });
       var low = DECO.stock().filter(function (k) { return k.min && k.qty <= k.min; }); if (low.length) T.push(['🧰 자재 주문: ' + low.slice(0, 3).map(function (k) { return k.name; }).join(', ') + (low.length > 3 ? ' 외 ' + (low.length - 3) + '개' : ''), '재고 ›', 'stock.html']);
+      try { var rn = DECO_REL.todayCount(), rc = document.getElementById('relcnt'); if (rn) { T.unshift(['🤝 인맥: 오늘 연락할 사람 ' + rn + '명', '메시지 ›', 'rel.html']); if (rc) rc.textContent = '오늘 보낼 메시지 ' + rn + '개'; } } catch (e) {}
       if (!T.length) return; document.getElementById('todo').hidden = false;
       document.getElementById('todoL').innerHTML = T.slice(0, 7).map(function (t) { return '<li><a href="' + t[2] + '"><span>' + E2(t[0]) + '</span><b>' + t[1] + '</b></a></li>'; }).join(''); })();
     var b = document.getElementById('dueBox'); if (n) { b.hidden = false; b.textContent = '💰 아직 받을 돈 ' + DECO.won(sum) + ' (' + n + '건) · 눌러서 보기 ›'; } })();

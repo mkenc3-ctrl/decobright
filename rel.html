@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>인맥 관리 · 데코브라이트</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="common.css">
+<link rel="manifest" href="rel.webmanifest">
+<link rel="icon" href="icons/icon.svg">
+<link rel="apple-touch-icon" href="icons/app-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="인맥 관리">
+<meta name="theme-color" content="#1E2A44">
+<style>
+.me{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 10px;font-size:16px;font-weight:700}
+.seg{display:inline-flex;border:1px solid var(--bd);border-radius:10px;overflow:hidden}
+.seg button{font:inherit;font-size:16px;font-weight:700;height:42px;padding:0 16px;border:0;background:#fff;color:var(--ink2);cursor:pointer}
+.seg button[aria-pressed=true]{background:#1E2A44;color:#F3D27A}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:6px 0 12px;padding-bottom:2px}
+.tabs button{flex:none;font:inherit;font-size:16px;font-weight:800;height:44px;padding:0 14px;border:1px solid var(--bd);border-radius:10px;background:#fff;cursor:pointer;color:var(--ink)}
+.tabs button[aria-selected=true]{background:#1E2A44;border-color:#1E2A44;color:#fff}
+.tabs em{font-style:normal;background:#C9A227;color:#1E2A44;border-radius:999px;padding:0 7px;margin-left:4px;font-size:13px}
+.v[hidden]{display:none}
+.L{display:flex;flex-direction:column;gap:10px}
+.it{background:#fff;border:1px solid var(--line);border-left:5px solid #C9A227;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.it.late{border-left-color:#B0413E}
+.it .h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.it .h b{font-size:18px}
+.tag{font-size:13px;font-weight:800;padding:2px 8px;border-radius:999px;background:#EEF1F7;color:#1E2A44}
+.tag.g{background:#FBF3DA;color:#7A5C00}.tag.r{background:#FBE9E8;color:#A12A22}.tag.m{background:#E8F3EE;color:#1F6B4A}
+.it p{margin:0;font-size:16px;line-height:1.6;color:var(--ink2);white-space:pre-wrap}
+.it small{color:var(--muted);font-size:14px}
+.r{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pp{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;gap:12px;align-items:center;cursor:pointer;text-align:left;font:inherit;width:100%}
+.pp:hover{border-color:#1E2A44}
+.pp .av{flex:none;width:46px;height:46px;border-radius:50%;background:#1E2A44;color:#F3D27A;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px}
+.pp .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.pp .tx b{font-size:17px}.pp .tx span{font-size:14px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fm{display:flex;flex-direction:column;gap:10px}
+.fl{display:flex;flex-direction:column;gap:4px;font-size:15px;font-weight:700;color:var(--ink2)}
+.fl em{font-style:normal;font-weight:500;color:var(--muted);font-size:13px}
+.fl input,.fl textarea,.fl select{font:inherit;font-size:17px;border:1px solid var(--bd);border-radius:10px;padding:10px 12px;width:100%;color:var(--ink);background:#fff}
+.fl textarea{min-height:110px;line-height:1.55}
+.req::after{content:" *";color:#B0413E}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:420px){.two{grid-template-columns:1fr}}
+.card-img{max-width:100%;border-radius:10px;border:1px solid var(--line);display:block}
+.tl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.tl li{border-left:3px solid var(--line);padding:2px 0 2px 10px;font-size:15px;line-height:1.5}
+.tl li.rp{border-left-color:#C9A227}
+.tl li small{display:block;color:var(--muted);font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{font:inherit;font-size:15px;font-weight:700;min-height:40px;padding:4px 12px;border:1px solid var(--bd);border-radius:999px;background:#fff;cursor:pointer}
+.chips button[aria-pressed=true]{background:#1E2A44;color:#fff;border-color:#1E2A44}
+.empty{padding:22px;text-align:center;color:var(--muted);background:#fff;border:1px dashed var(--bd);border-radius:12px;font-size:16px;line-height:1.6}
+#dlg{position:fixed;inset:0;background:rgba(10,14,25,.6);z-index:200;display:flex;align-items:flex-end;justify-content:center}
+#dlg[hidden]{display:none}
+#dlg>div{background:#fff;width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px}
+#dlg h3{margin:0;font-size:19px}
+#dlg textarea{font:inherit;font-size:17px;line-height:1.6;border:1px solid var(--bd);border-radius:10px;padding:10px 12px;min-height:150px;width:100%}
+.y{background:#FEE500!important;border-color:#FEE500!important;color:#191919!important}
+.ok{background:#1E2A44!important;border-color:#1E2A44!important;color:#fff!important}
+.msg2{font-size:15px;color:#1F6B4A;min-height:1.2em;margin:0}
+.tip{font-size:14px;color:var(--muted);margin:0;line-height:1.6}
+.sec{font-size:16px;margin:16px 0 8px}
+.tk{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.tk b{font-size:15px}
+.tk textarea{font:inherit;font-size:16px;line-height:1.55;border:1px solid var(--bd);border-radius:10px;padding:8px 10px;min-height:84px;width:100%}
+.tk.ch textarea{border-color:#C9A227;background:#FFFCF2}
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="design.css">
+<script src="design.js" defer></script>
+</head>
+<body class="app">
+<div class="page">
+  <div class="topnav"><button type="button" class="back" onclick="DECO.goBack()">← 뒤로</button><a class="home" href="index.html">처음 화면</a></div>
+  <h1 class="t">🤝 인맥 관리</h1>
+  <p class="sub">처음 만난 분과 인연을 이어 가는 메시지를 순서대로 알려 드립니다. 누르면 문구가 복사되니 카톡에 붙여넣기만 하세요.</p>
+  <div class="me">보내는 사람(나) <span class="seg" id="meSeg"></span></div>
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-v="today">오늘 보낼 메시지<em id="tdN" hidden></em></button>
+    <button type="button" role="tab" data-v="people">사람 목록</button>
+    <button type="button" role="tab" data-v="add">+ 새로 만난 사람</button>
+    <button type="button" role="tab" data-v="tpl">문구 고치기</button>
+    <button type="button" role="tab" data-v="share">함께 쓰기·앱</button>
+  </div>
+
+  <section class="v" id="v-today"><div class="L" id="todayL"></div>
+    <p class="tip" style="margin-top:12px">순서: <b>다음 날</b> → <b>3일 뒤</b> → <b>1주 뒤</b>(도움 되는 것) → <b>2주 뒤</b>(만남 제안) → <b>매달 초</b>. 생일·명절·연말은 따로 챙겨 드립니다. 1주 뒤까지는 영업 이야기를 하지 않습니다.</p></section>
+
+  <section class="v" id="v-people" hidden>
+    <div class="r" style="margin-bottom:10px"><input id="q" placeholder="이름·만난 곳 찾기" style="flex:1 1 200px;font:inherit;font-size:17px;border:1px solid var(--bd);border-radius:10px;height:46px;padding:0 12px"><span class="chips" id="whoF"></span></div>
+    <div class="L" id="peopleL"></div></section>
+
+  <section class="v" id="v-add" hidden>
+    <form class="card fm" id="fm" autocomplete="off">
+      <input type="hidden" name="id">
+      <div class="fl"><span class="req">누가 만났나요</span><span class="chips" id="whoPick"></span></div>
+      <label class="fl"><span class="req">이름</span><input name="name" maxlength="20" placeholder="예: 김철수" required></label>
+      <div class="fl"><span class="req">관계</span><span class="chips" id="relPick"></span></div>
+      <div class="fl" id="callBox" hidden><span>부르는 말</span><span class="chips" id="callPick"></span></div>
+      <div class="two"><label class="fl"><span>만난 곳</span><input name="place" maxlength="30" placeholder="예: 창원 상공회의소 모임"></label>
+        <label class="fl"><span class="req">만난 날</span><input name="met" type="date" required></label></div>
+      <label class="fl"><span>그날 이야기 한 줄 <em>(메시지에 들어갑니다 — 예: 낚시, 아드님 대학 입시, 새 사무실 이사)</em></span><input name="story" maxlength="40" placeholder="예: 주말 낚시"></label>
+      <div class="two"><label class="fl"><span>연락처</span><input name="phone" type="tel" inputmode="tel" maxlength="20" placeholder="010-0000-0000"></label>
+        <label class="fl"><span>생일 <em>(선택, 월-일)</em></span><input name="birth" maxlength="5" placeholder="예: 03-15" inputmode="numeric"></label></div>
+      <label class="fl"><span>메모 <em>(선택)</em></span><textarea name="memo" maxlength="500" placeholder="회사·하는 일·가족 이야기 등" style="min-height:70px"></textarea></label>
+      <div class="fl"><span>명함 사진 <em>(휴대폰 카메라로 찍기 · 자동으로 줄여 이 기기에만 저장)</em></span>
+        <div class="r"><label class="btn2" style="cursor:pointer">📷 명함 찍기·고르기<input type="file" accept="image/*" capture="environment" id="cardIn" hidden></label><button type="button" class="btn2" id="cardDel" hidden>사진 빼기</button></div>
+        <img id="cardPrev" class="card-img" alt="명함 사진" hidden></div>
+      <div class="r"><button class="btn2 pri" type="submit" style="flex:1;min-width:200px">저장하기</button><button class="btn2" type="button" id="fmX">취소</button></div>
+      <p class="msg" id="fmMsg" role="status"></p>
+    </form></section>
+
+  <section class="v" id="v-tpl" hidden>
+    <section class="card"><p class="tip">자동으로 바뀌는 칸: <b>{이름}</b> 이름 · <b>{호칭}</b> 형님/누님·대표님·고객님 · <b>{곳}</b> 만난 곳 · <b>{이야기}</b> 그날 이야기 · <b>{나}</b> 보내는 사람 · <b>{달}</b> 이번 달 · <b>{명절}</b> 설/추석. 고친 칸은 노란색으로 보이고, 비우면 처음 문구로 돌아갑니다.</p></section>
+    <div class="chips" id="tplRel" style="margin:12px 0"></div>
+    <div id="tplL"></div>
+    <div class="r" style="position:sticky;bottom:0;background:rgba(255,255,255,.97);padding:10px 0;border-top:1px solid var(--line)"><button class="btn2 pri" type="button" id="tplSv" style="flex:1">문구 저장</button><button class="btn2" type="button" id="tplRs">이 관계 처음 문구로</button></div>
+    <p class="msg" id="tplMsg" role="status"></p></section>
+
+  <section class="v" id="v-share" hidden>
+    <section class="card fm">
+      <h2 class="sec" style="margin-top:0">두 사람이 같은 목록 쓰기</h2>
+      <p class="tip">연락처·명함은 개인 정보라 공개 서버에 올리지 않고 <b>이 기기에만</b> 저장합니다. 이상호·박정언 두 분이 같은 목록을 보려면 한쪽에서 <b>「파일로 내보내기」</b> → 카톡 「나와의 채팅」 등으로 상대에게 보내기 → 상대가 <b>「파일 가져오기」</b>를 누르세요. 같은 사람은 더 최근에 고친 쪽으로 합쳐집니다.</p>
+      <div class="r"><button class="btn2 pri" type="button" id="exp">📤 파일로 내보내기</button><label class="btn2" style="cursor:pointer">📥 파일 가져오기<input type="file" accept=".json,application/json" id="imp" hidden></label></div>
+      <p class="msg" id="shMsg" role="status"></p>
+      <h2 class="sec">휴대폰에 따로 앱처럼 설치</h2>
+      <p class="tip"><b>안드로이드(크롬)</b>: 이 화면에서 오른쪽 위 ⋮ → 「홈 화면에 추가」 또는 「앱 설치」 → 「인맥 관리」 아이콘이 따로 생깁니다.<br><b>아이폰(사파리)</b>: 아래 공유 단추 → 「홈 화면에 추가」.</p>
+      <div class="r"><button class="btn2" type="button" id="inst" hidden>📲 지금 설치하기</button></div>
+    </section></section>
+</div>
+
+<div id="dlg" hidden role="dialog" aria-modal="true"><div id="dlgB"></div></div>
+
+<script src="common.js"></script>
+<script src="rel-core.js"></script>
+<script>
+(function () {
+  var R = DECO_REL, E = DECO.esc, $ = function (id) { return document.getElementById(id); }, DB = R.load(), VIEW = 'today', WHO = 'all', TREL = 'hyung';
+  function save() { R.save(DB); badge(); }
+  function relName(k) { return (R.RELS.filter(function (r) { return r.k === k; })[0] || {}).n || ''; }
+  function uid() { return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function find(id) { return DB.people.filter(function (p) { return p.id === id; })[0]; }
+  function log(p, o) { p.log = p.log || []; o.at = Date.now(); o.by = R.me() || p.who; p.log.push(o); p.upd = Date.now(); }
+  function telOk(s) { return String(s || '').replace(/[^\d+]/g, ''); }
+
+  // ── 명함 사진: IndexedDB ──
+  var idb = null; function db() { return idb || (idb = new Promise(function (ok, no) { var r = indexedDB.open('deco-rel', 1); r.onupgradeneeded = function () { r.result.createObjectStore('card'); }; r.onsuccess = function () { ok(r.result); }; r.onerror = function () { no(r.error); }; })); }
+  function cardGet(id) { return db().then(function (d) { return new Promise(function (ok) { var q = d.transaction('card').objectStore('card').get(id); q.onsuccess = function () { ok(q.result || null); }; q.onerror = function () { ok(null); }; }); }).catch(function () { return null; }); }
+  function cardPut(id, v) { return db().then(function (d) { return new Promise(function (ok) { var t = d.transaction('card', 'readwrite'); if (v) t.objectStore('card').put(v, id); else t.objectStore('card').delete(id); t.oncomplete = function () { ok(true); }; t.onerror = function () { ok(false); }; }); }); }
+  function shrink(file) { return new Promise(function (ok, no) { var im = new Image(), u = URL.createObjectURL(file); im.onload = function () { var m = 1280, s = Math.min(1, m / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', .82)); }; im.onerror = function () { no(); }; im.src = u; }); }
+
+  // ── 나 고르기 ──
+  function meDraw() { var me = R.me(); $('meSeg').innerHTML = R.OPS.map(function (n) { return '<button type="button" aria-pressed="' + (me === n) + '" data-me="' + n + '">' + n + '</button>'; }).join(''); }
+  $('meSeg').addEventListener('click', function (e) { var b = e.target.closest('[data-me]'); if (!b) return; R.me(b.dataset.me); meDraw(); draw(); });
+
+  // ── 화면 바꾸기 ──
+  function go(v) { VIEW = v; [].forEach.call(document.querySelectorAll('.tabs [data-v]'), function (b) { b.setAttribute('aria-selected', b.dataset.v === v); });
+    ['today', 'people', 'add', 'tpl', 'share'].forEach(function (k) { $('v-' + k).hidden = k !== v; }); if (v !== 'add') draw(); try { history.replaceState(null, '', '#' + v); } catch (e) {} }
+  document.querySelector('.tabs').addEventListener('click', function (e) { var b = e.target.closest('[data-v]'); if (!b) return; if (b.dataset.v === 'add') form(null); go(b.dataset.v); });
+  function badge() { var n = R.todayList(DB).length; $('tdN').hidden = !n; $('tdN').textContent = n; }
+
+  // ── 오늘 보낼 메시지 ──
+  function todayDraw() { var me = R.me(), L = R.todayList(DB);
+    L.sort(function (a, b) { return (b.p.who === me) - (a.p.who === me) || b.x.late - a.x.late; });
+    if (!DB.people.length) { $('todayL').innerHTML = '<div class="empty">아직 등록한 사람이 없습니다.<br>오늘 만난 분이 있으면 <b>「+ 새로 만난 사람」</b>에 적어 두세요.<br>내일부터 보낼 메시지를 알려 드립니다.</div>'; return; }
+    if (!L.length) { $('todayL').innerHTML = '<div class="empty">오늘 보낼 메시지가 없습니다 👍<br><small>답장이 오면 「사람 목록」에서 그 사람을 눌러 「💬 답장 왔어요」를 누르세요.</small></div>'; return; }
+    $('todayL').innerHTML = L.map(function (o, i) { var p = o.p, x = o.x, txt = R.fill(R.tpl(DB, p.rel, x.t), p, x.ex);
+      return '<div class="it' + (x.late > 2 ? ' late' : '') + '"><div class="h"><b>' + E(p.name) + '</b><span class="tag">' + E(relName(p.rel)) + '</span><span class="tag g">' + E(x.n) + '</span>' + (x.late > 0 ? '<span class="tag r">' + x.late + '일 늦음</span>' : '') + '<small style="margin-left:auto">' + E(p.who || '') + ' 만남</small></div>' +
+        '<small>' + E(x.tip || '') + (p.place ? ' · ' + E(p.place) : '') + '</small><p>' + E(txt) + '</p>' +
+        '<div class="r"><button class="btn2 y" type="button" data-send="' + i + '">📋 복사해서 보내기</button><button class="btn2" type="button" data-open="' + E(p.id) + '">이 사람 보기</button><button class="btn2" type="button" data-skip="' + i + '">이번엔 건너뛰기</button></div></div>'; }).join('');
+    $('todayL').onclick = function (e) { var b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.send != null) { var o = L[+b.dataset.send]; send(o.p, R.fill(R.tpl(DB, o.p.rel, o.x.t), o.p, o.x.ex), o.x); }
+      if (b.dataset.skip != null) { var s = L[+b.dataset.skip]; s.p.done = s.p.done || {}; s.p.done[s.x.k] = Date.now(); log(s.p, { kind: 'skip', step: s.x.n }); save(); draw(); }
+      if (b.dataset.open) detail(b.dataset.open); }; }
+
+  // ── 보내기 창 (복사 → 보냄 표시) ──
+  function send(p, text, x, after) { var ph = telOk(p.phone);
+    $('dlgB').innerHTML = '<h3>💬 ' + E(p.name) + '님께 보내기' + (x ? ' · ' + E(x.n) : '') + '</h3><p class="tip">고칠 곳이 있으면 고친 뒤 복사하세요. 카톡 대화방 입력칸을 길게 눌러 「붙여넣기」.</p><textarea id="dT"></textarea>' +
+      '<div class="r"><button class="btn2 y" type="button" id="dCp">📋 복사하기</button>' + (navigator.share ? '<button class="btn2" type="button" id="dSh">카톡·문자 고르기</button>' : '') + (ph ? '<a class="btn2" id="dSms" href="#">✉️ 문자로</a>' : '') + '</div>' +
+      '<p class="msg2" id="dM" role="status"></p><div class="r"><button class="btn2 ok" type="button" id="dOk" style="flex:1">✔ 보냈어요 (기록 남기기)</button><button class="btn2" type="button" id="dX">닫기</button></div>';
+    $('dlg').hidden = false; var ta = $('dT'); ta.value = text;
+    $('dCp').onclick = function () { var t = ta.value; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { $('dM').textContent = '✔ 복사했습니다. 카톡에 붙여넣은 뒤 「보냈어요」를 눌러 주세요.'; },
+      function () { ta.focus(); ta.select(); try { document.execCommand('copy'); $('dM').textContent = '✔ 복사했습니다.'; } catch (e) { $('dM').textContent = '글을 길게 눌러 「전체 선택 → 복사」 해 주세요.'; } }); };
+    if ($('dSh')) $('dSh').onclick = function () { navigator.share({ text: ta.value }).catch(function () {}); };
+    if ($('dSms')) $('dSms').onclick = function (e) { e.preventDefault(); location.href = 'sms:' + ph + (/iPhone|iPad/.test(navigator.userAgent) ? '&' : '?') + 'body=' + encodeURIComponent(ta.value); };
+    $('dX').onclick = close;
+    $('dOk').onclick = function () { if (x && x.k) { p.done = p.done || {}; p.done[x.k] = Date.now(); if (/^(d1|d3|w1|w2)$/.test(x.k)) R.STEPS.forEach(function (s) { if (s.d < R.STEPS.filter(function (t) { return t.k === x.k; })[0].d && !p.done[s.k]) p.done[s.k] = -1; }); }
+      log(p, { kind: 'sent', step: x ? x.n : '메시지', text: ta.value }); save(); close(); if (after) after(); draw(); toast('보냄으로 기록했습니다.'); }; }
+  function close() { $('dlg').hidden = true; $('dlgB').innerHTML = ''; }
+  $('dlg').addEventListener('click', function (e) { if (e.target.id === 'dlg') close(); });
+  function toast(t) { var m = document.createElement('div'); m.textContent = t; m.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1E2A44;color:#fff;padding:12px 18px;border-radius:999px;z-index:300;font-weight:700'; document.body.appendChild(m); setTimeout(function () { m.remove(); }, 2200); }
+
+  // ── 답장 왔어요 ──
+  function reply(p) { var T = 'thanks';
+    $('dlgB').innerHTML = '<h3>💬 ' + E(p.name) + '님 답장</h3><label class="fl"><span>받은 답장 붙여넣기 <em>(선택 — 낱말을 보고 유형을 골라 드려요)</em></span><textarea id="rT" style="min-height:80px" placeholder="카톡 답장을 길게 눌러 복사 → 여기에 붙여넣기"></textarea></label>' +
+      '<div class="fl"><span>어떤 답장인가요?</span><span class="chips" id="rC"></span></div><div class="fl"><span>추천 답장 <em>(고쳐서 써도 됩니다)</em></span><textarea id="rA"></textarea></div><p class="tip" id="rTip"></p>' +
+      '<div class="r"><button class="btn2 y" type="button" id="rCp">📋 복사하기</button><button class="btn2 ok" type="button" id="rOk" style="flex:1">✔ 기록 남기기</button><button class="btn2" type="button" id="rX">닫기</button></div><p class="msg2" id="rM" role="status"></p>';
+    $('dlg').hidden = false;
+    var TIP = { busy: '「기록 남기기」를 누르면 다음 순서를 1주 미룹니다.', bad: '「기록 남기기」를 누르면 정기 연락을 2주 쉬고, 그동안 영업 이야기는 하지 않습니다.', meet: '만남 약속을 잡으면 2주 뒤 「만남 제안」 단계는 끝난 것으로 표시합니다. 시공 달력에 약속을 적어 두세요.', ask: p.rel === 'cust' ? '견적 문의는 「전화 상담 접수」나 「새 견적 작성」으로 이어 가세요.' : '', none: '답장이 없으면 그대로 순서대로 다음 메시지를 알려 드립니다.' };
+    function pick(k) { T = k; $('rC').innerHTML = R.REPLY.map(function (r) { return '<button type="button" data-k="' + r.k + '" aria-pressed="' + (r.k === k) + '">' + r.n + '</button>'; }).join('');
+      $('rA').value = k === 'none' ? '' : R.fill(R.tpl(DB, p.rel, 'r_' + k), p); $('rA').disabled = k === 'none'; $('rCp').hidden = k === 'none'; $('rTip').textContent = TIP[k] || ''; }
+    pick('thanks');
+    $('rT').addEventListener('input', function () { var g = R.guess(this.value); if (g) pick(g); });
+    $('rC').onclick = function (e) { var b = e.target.closest('[data-k]'); if (b) pick(b.dataset.k); };
+    $('rCp').onclick = function () { var t = $('rA').value; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { $('rM').textContent = '✔ 복사했습니다. 카톡에 붙여넣은 뒤 「기록 남기기」를 눌러 주세요.'; }, function () { $('rA').select(); try { document.execCommand('copy'); $('rM').textContent = '✔ 복사했습니다.'; } catch (e) {} }); };
+    $('rX').onclick = close;
+    $('rOk').onclick = function () { var td = R.today(), nm = R.REPLY.filter(function (r) { return r.k === T; })[0].n;
+      log(p, { kind: 'reply', rtype: T, step: '답장: ' + nm, got: $('rT').value.slice(0, 500) });
+      if (T !== 'none' && $('rA').value.trim()) log(p, { kind: 'sent', step: '답장에 대한 답', text: $('rA').value });
+      p.done = p.done || {};
+      if (T === 'busy') { p.shift = (p.shift || 0) + 7; p.paused = R.add(td, 7); }
+      if (T === 'bad') { p.shift = (p.shift || 0) + 14; p.paused = R.add(td, 14); }
+      if (T === 'meet' && !p.done.w2) p.done.w2 = Date.now();
+      save(); close(); detail(p.id); toast('답장을 기록했습니다.'); }; }
+
+  // ── 사람 목록 ──
+  function peopleDraw() { var q = $('q').value.trim(), me = R.me();
+    $('whoF').innerHTML = [['all', '전체'], ['me', '내가 만난']].map(function (x) { return '<button type="button" data-w="' + x[0] + '" aria-pressed="' + (WHO === x[0]) + '">' + x[1] + '</button>'; }).join('');
+    var L = DB.people.filter(function (p) { return (WHO === 'all' || p.who === me) && (!q || (p.name + ' ' + (p.place || '') + ' ' + (p.story || '')).indexOf(q) >= 0); })
+      .sort(function (a, b) { return (b.met || '').localeCompare(a.met || ''); });
+    $('peopleL').innerHTML = L.length ? L.map(function (p) { var dn = R.due(p).length;
+      return '<button type="button" class="pp" data-open="' + E(p.id) + '"><span class="av">' + E((p.name || '?').slice(0, 1)) + '</span><span class="tx"><b>' + E(p.name) + ' <span class="tag">' + E(relName(p.rel)) + '</span>' + (dn ? ' <span class="tag g">오늘 보낼 것</span>' : '') + (p.stop ? ' <span class="tag r">멈춤</span>' : '') + '</b>' +
+        '<span>' + E(R.md(p.met)) + ' ' + E(p.place || '') + ' · ' + E(p.who || '') + ' 만남</span><span>다음: ' + E(R.next(p)) + '</span></span></button>'; }).join('')
+      : '<div class="empty">' + (DB.people.length ? '찾는 사람이 없습니다.' : '아직 등록한 사람이 없습니다.') + '</div>'; }
+  $('q').addEventListener('input', peopleDraw);
+  $('whoF').addEventListener('click', function (e) { var b = e.target.closest('[data-w]'); if (b) { WHO = b.dataset.w; peopleDraw(); } });
+  $('peopleL').addEventListener('click', function (e) { var b = e.target.closest('[data-open]'); if (b) detail(b.dataset.open); });
+
+  // ── 한 사람 보기 ──
+  function detail(id) { var p = find(id); if (!p) return; var ph = telOk(p.phone), due = R.due(p);
+    var tl = (p.log || []).slice().reverse().map(function (l) { var d = new Date(l.at), w = (d.getMonth() + 1) + '/' + d.getDate() + ' ' + (l.by ? l.by : '');
+      if (l.kind === 'reply') return '<li class="rp"><b>📩 ' + E(l.step) + '</b>' + (l.got ? '<br>' + E(l.got) : '') + '<small>' + E(w) + '</small></li>';
+      if (l.kind === 'skip') return '<li><span style="color:var(--muted)">⏭ ' + E(l.step) + ' 건너뜀</span><small>' + E(w) + '</small></li>';
+      if (l.kind === 'add') return '<li><span style="color:var(--muted)">등록</span><small>' + E(w) + '</small></li>';
+      return '<li><b>✔ ' + E(l.step) + ' 보냄</b>' + (l.text ? '<br>' + E(l.text) : '') + '<small>' + E(w) + '</small></li>'; }).join('');
+    $('dlgB').innerHTML = '<h3>' + E(p.name) + ' <span class="tag">' + E(relName(p.rel) + (p.rel === 'hyung' ? ' (' + R.honor(p) + ')' : '')) + '</span></h3>' +
+      '<p class="tip">' + E(p.met || '') + ' · ' + E(p.place || '만난 곳 없음') + ' · <b>' + E(p.who || '') + '</b> 만남' + (p.story ? '<br>그날 이야기: ' + E(p.story) : '') + (p.birth ? '<br>생일: ' + E(p.birth) : '') + (p.phone ? '<br>연락처: ' + E(p.phone) : '') + (p.memo ? '<br>메모: ' + E(p.memo) : '') + '<br>다음: <b>' + E(R.next(p)) + '</b></p>' +
+      '<img id="dCard" class="card-img" alt="명함 사진" hidden>' +
+      '<div class="r"><button class="btn2 y" type="button" id="pRp">💬 답장 왔어요</button>' + (due.length ? '<button class="btn2 ok" type="button" id="pDue">오늘 보낼 메시지 (' + E(due[0].n) + ')</button>' : '<button class="btn2" type="button" id="pFree">안부 메시지 보내기</button>') + '</div>' +
+      '<div class="r">' + (ph ? '<a class="btn2" href="tel:' + E(ph) + '">📞 전화</a>' : '') + '<button class="btn2" type="button" id="pEd">✏️ 고치기</button><button class="btn2" type="button" id="pSt">' + (p.stop ? '▶ 다시 시작' : '⏸ 연락 멈춤') + '</button><button class="btn2 no" type="button" id="pDel">지우기</button><button class="btn2" type="button" id="pX">닫기</button></div>' +
+      '<h3 style="font-size:16px;margin-top:6px">주고받은 기록</h3><ul class="tl">' + (tl || '<li style="color:var(--muted)">아직 기록이 없습니다.</li>') + '</ul>';
+    $('dlg').hidden = false;
+    if (p.card) cardGet(p.id).then(function (v) { var im = $('dCard'); if (v && im) { im.src = v; im.hidden = false; } });
+    $('pRp').onclick = function () { reply(p); };
+    if ($('pDue')) $('pDue').onclick = function () { var x = due[0]; send(p, R.fill(R.tpl(DB, p.rel, x.t), p, x.ex), x, function () { detail(p.id); }); };
+    if ($('pFree')) $('pFree').onclick = function () { send(p, R.fill(R.tpl(DB, p.rel, 'm2'), p), null, function () { detail(p.id); }); };
+    $('pEd').onclick = function () { close(); form(p); go('add'); };
+    $('pSt').onclick = function () { p.stop = !p.stop; p.upd = Date.now(); save(); detail(p.id); };
+    $('pDel').onclick = function () { $('pDel').outerHTML = '<span class="r"><b style="color:#A12A22">정말 지울까요? 되돌릴 수 없습니다.</b><button class="btn2 no" type="button" id="pDel2">네, 지우기</button></span>';
+      $('pDel2').onclick = function () { DB.people = DB.people.filter(function (x) { return x.id !== p.id; }); DB.gone = DB.gone || {}; DB.gone[p.id] = Date.now(); save(); cardPut(p.id, null); close(); draw(); toast('지웠습니다.'); }; };
+    $('pX').onclick = close; }
+
+  // ── 등록·고치기 ──
+  var F = $('fm'), CARD = null, REL = 'hyung', CALL = '형님', FWHO = '';
+  function chips(el, list, cur, attr) { el.innerHTML = list.map(function (x) { var k = x.k || x, n = x.n || x; return '<button type="button" data-' + attr + '="' + E(k) + '" aria-pressed="' + (k === cur) + '">' + E(n) + '</button>'; }).join(''); }
+  function fdraw() { chips($('whoPick'), R.OPS, FWHO, 'w'); chips($('relPick'), R.RELS, REL, 'r'); $('callBox').hidden = REL !== 'hyung'; chips($('callPick'), ['형님', '누님'], CALL, 'c'); }
+  function form(p) { F.reset(); $('fmMsg').textContent = ''; CARD = null; $('cardPrev').hidden = true; $('cardDel').hidden = true;
+    REL = p ? p.rel : 'hyung'; CALL = (p && p.call) || '형님'; FWHO = p ? p.who : R.me();
+    F.id.value = p ? p.id : ''; F.name.value = p ? p.name : ''; F.place.value = p ? p.place || '' : ''; F.met.value = p ? p.met : R.today(); F.story.value = p ? p.story || '' : ''; F.phone.value = p ? p.phone || '' : ''; F.birth.value = p ? p.birth || '' : ''; F.memo.value = p ? p.memo || '' : '';
+    if (p && p.card) cardGet(p.id).then(function (v) { if (v) { CARD = v; $('cardPrev').src = v; $('cardPrev').hidden = false; $('cardDel').hidden = false; } });
+    fdraw(); }
+  $('whoPick').addEventListener('click', function (e) { var b = e.target.closest('[data-w]'); if (b) { FWHO = b.dataset.w; fdraw(); } });
+  $('relPick').addEventListener('click', function (e) { var b = e.target.closest('[data-r]'); if (b) { REL = b.dataset.r; fdraw(); } });
+  $('callPick').addEventListener('click', function (e) { var b = e.target.closest('[data-c]'); if (b) { CALL = b.dataset.c; fdraw(); } });
+  $('cardIn').addEventListener('change', function () { var f = this.files[0]; if (!f) return; $('fmMsg').textContent = '사진 줄이는 중…';
+    shrink(f).then(function (v) { CARD = v; $('cardPrev').src = v; $('cardPrev').hidden = false; $('cardDel').hidden = false; $('fmMsg').textContent = ''; }, function () { $('fmMsg').textContent = '사진을 읽지 못했습니다.'; }); this.value = ''; });
+  $('cardDel').onclick = function () { CARD = ''; $('cardPrev').hidden = true; $('cardDel').hidden = true; };
+  $('fmX').onclick = function () { go('people'); };
+  F.addEventListener('submit', function (e) { e.preventDefault(); var M = $('fmMsg'); M.className = 'msg';
+    function bad(t) { M.className = 'msg bad'; M.textContent = t; }
+    if (!FWHO) return bad('「누가 만났나요」에서 이상호·박정언 중 한 분을 골라 주세요.');
+    var name = F.name.value.trim(), birth = F.birth.value.trim().replace(/[./\s]/g, '-');
+    if (!name) return bad('이름을 적어 주세요.'); if (!F.met.value) return bad('만난 날을 골라 주세요.');
+    if (birth && /^\d{4}$/.test(birth)) birth = birth.slice(0, 2) + '-' + birth.slice(2);
+    if (birth && !/^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(birth)) return bad('생일은 「03-15」처럼 월-일로 적어 주세요.');
+    var all = [name, F.place.value, F.story.value, F.memo.value].join(' ');
+    if (/\d{6}\s*-?\s*[1-4]\d{6}/.test(all)) return bad('주민등록번호 모양의 글이 있어 저장하지 않았습니다.');
+    var id = F.id.value || uid(), p = find(id), isNew = !p; if (isNew) { p = { id: id, done: {}, log: [] }; DB.people.push(p); }
+    var metChanged = !isNew && p.met !== F.met.value;
+    p.name = name; p.rel = REL; p.call = REL === 'hyung' ? CALL : ''; p.who = FWHO; p.place = F.place.value.trim(); p.met = F.met.value; p.story = F.story.value.trim(); p.phone = F.phone.value.trim(); p.birth = birth; p.memo = F.memo.value.trim(); p.upd = Date.now();
+    if (metChanged) p.shift = 0;
+    var cp = Promise.resolve(); if (CARD) { p.card = 1; cp = cardPut(id, CARD); } else if (CARD === '') { p.card = 0; cp = cardPut(id, null); }
+    if (isNew) log(p, { kind: 'add' });
+    cp.then(function () { save(); toast(isNew ? '저장했습니다. ' + R.next(p) + '에 알려 드립니다.' : '고쳤습니다.'); go(R.due(p).length ? 'today' : 'people'); }); });
+
+  // ── 문구 고치기 ──
+  function tplDraw() { chips($('tplRel'), R.RELS, TREL, 'tr');
+    $('tplL').innerHTML = Object.keys(R.TNAME).map(function (k) { var cur = DB.tpl[TREL + '.' + k], ch = cur != null && cur !== '';
+      return '<label class="tk' + (ch ? ' ch' : '') + '"><b>' + E(R.TNAME[k]) + (ch ? ' · 고침' : '') + '</b><textarea data-k="' + k + '" maxlength="600">' + E(ch ? cur : R.T0[TREL][k]) + '</textarea></label>'; }).join(''); }
+  $('tplRel').addEventListener('click', function (e) { var b = e.target.closest('[data-tr]'); if (b) { TREL = b.dataset.tr; tplDraw(); } });
+  $('tplSv').onclick = function () { [].forEach.call($('tplL').querySelectorAll('textarea'), function (t) { var k = TREL + '.' + t.dataset.k, v = t.value.trim();
+      if (!v || v === R.T0[TREL][t.dataset.k]) delete DB.tpl[k]; else DB.tpl[k] = v; }); save(); tplDraw(); $('tplMsg').textContent = '저장했습니다.'; };
+  $('tplRs').onclick = function () { Object.keys(DB.tpl).forEach(function (k) { if (k.indexOf(TREL + '.') === 0) delete DB.tpl[k]; }); save(); tplDraw(); $('tplMsg').textContent = relName(TREL) + ' 문구를 처음 상태로 돌렸습니다.'; };
+
+  // ── 내보내기·가져오기 ──
+  $('exp').onclick = function () { var P = DB.people.map(function (p) { return p.card ? cardGet(p.id).then(function (v) { return [p.id, v]; }) : Promise.resolve(null); });
+    Promise.all(P).then(function (C) { var cards = {}; C.forEach(function (c) { if (c && c[1]) cards[c[0]] = c[1]; });
+      var b = new Blob([JSON.stringify({ app: 'deco-rel', v: 1, at: Date.now(), by: R.me(), people: DB.people, gone: DB.gone || {}, tpl: DB.tpl, cards: cards })], { type: 'application/json' }), a = document.createElement('a');
+      a.href = URL.createObjectURL(b); a.download = '인맥관리_' + (R.me() || '') + '_' + R.today() + '.json'; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      $('shMsg').textContent = '파일을 만들었습니다(' + DB.people.length + '명). 상대에게 보내 「파일 가져오기」를 누르게 하세요. 연락처가 들어 있으니 단톡방에는 올리지 마세요.'; }); };
+  $('imp').addEventListener('change', function () { var f = this.files[0]; this.value = ''; if (!f) return; var rd = new FileReader();
+    rd.onload = function () { var j; try { j = JSON.parse(rd.result); } catch (e) { $('shMsg').textContent = '파일을 읽지 못했습니다.'; return; } if (!j || j.app !== 'deco-rel') { $('shMsg').textContent = '인맥 관리 파일이 아닙니다.'; return; }
+      var add = 0, up = 0, gone = Object.assign({}, DB.gone || {}, j.gone || {}), W = [];
+      (j.people || []).forEach(function (q) { if (gone[q.id] && gone[q.id] >= (q.upd || 0)) return; var p = find(q.id);
+        if (!p) { DB.people.push(q); add++; if (j.cards && j.cards[q.id]) W.push(cardPut(q.id, j.cards[q.id])); return; }
+        var logs = {}; (p.log || []).concat(q.log || []).forEach(function (l) { logs[l.at + '|' + l.kind] = l; });
+        var done = Object.assign({}, q.done || {}, p.done || {});
+        if ((q.upd || 0) > (p.upd || 0)) { Object.keys(q).forEach(function (k) { p[k] = q[k]; }); up++; if (j.cards && j.cards[q.id]) W.push(cardPut(q.id, j.cards[q.id])); }
+        p.done = done; p.log = Object.keys(logs).map(function (k) { return logs[k]; }).sort(function (a, b) { return a.at - b.at; }); });
+      DB.people = DB.people.filter(function (p) { return !(gone[p.id] && gone[p.id] >= (p.upd || 0)); }); DB.gone = gone;
+      Promise.all(W).then(function () { save(); draw(); $('shMsg').textContent = '가져왔습니다: 새로 ' + add + '명, 바뀐 것 ' + up + '명.'; }); };
+    rd.readAsText(f); });
+  var DEFER = null; window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); DEFER = e; $('inst').hidden = false; });
+  $('inst').onclick = function () { if (DEFER) { DEFER.prompt(); DEFER = null; $('inst').hidden = true; } };
+
+  function draw() { badge(); if (VIEW === 'today') todayDraw(); if (VIEW === 'people') peopleDraw(); if (VIEW === 'tpl') tplDraw(); }
+  meDraw(); form(null);
+  var h = (location.hash || '').slice(1); go(/^(today|people|add|tpl|share)$/.test(h) ? h : 'today');
+  if (!R.me()) toast('맨 위 「보내는 사람(나)」에서 이름을 골라 주세요.');
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+})();
+</script>
+</body>
+</html>
