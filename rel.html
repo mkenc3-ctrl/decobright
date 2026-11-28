@@ -16,6 +16,11 @@
 <style>
 :root{--op1:#1E2A44;--op2:#2E7D6B;--gold:#C9A227}
 body.app{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+.meN{font-size:17px;padding:4px 12px;border-radius:999px;color:#fff;background:var(--op1)}.meN[data-n="박정언"]{background:var(--op2)}
+.pick{position:fixed;inset:0;z-index:300;background:linear-gradient(160deg,#1E2A44,#25405A 55%,#2E7D6B);display:flex;align-items:center;justify-content:center;padding:24px max(16px,env(safe-area-inset-left,0px))}
+.pk{background:#fff;border-radius:16px;padding:26px 20px;width:100%;max-width:380px;display:grid;gap:14px;text-align:center}.pk h2{margin:0;font-size:22px}
+.pk button{border:0;border-radius:12px;padding:20px 12px;font-size:20px;font-weight:700;color:#fff;cursor:pointer}.pick .pk button.pk1{background:var(--op1)!important;color:#fff!important}.pick .pk button.pk2{background:var(--op2)!important;color:#fff!important}
+.seg button:disabled{opacity:.45}
 .me{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 10px;font-size:15px;font-weight:700}
 .seg{display:inline-flex;border:1px solid var(--bd);border-radius:10px;overflow:hidden}
 .seg button{font:inherit;font-size:15px;font-weight:800;height:40px;padding:0 14px;border:0;background:#fff;color:var(--ink2);cursor:pointer}
@@ -145,8 +150,12 @@ details.more2 .fm{gap:10px}
 <div class="page">
   <div class="topnav"><button type="button" class="back" onclick="DECO.goBack()">← 뒤로</button><a class="home" href="index.html">처음 화면</a></div>
   <h1 class="t">🤝 인맥 관리</h1>
-  <p class="sub">이상호·박정언 동업자 전용. 사람을 적어 두면 연락할 날을 달력에 띄우고 멘트를 만들어 드립니다. (이 기기에만 저장, 손님 화면에는 안 나옵니다)</p>
-  <div class="me">나는 <span class="seg" id="meSeg"></span><button type="button" class="tag" id="srvChip" style="border:0;cursor:pointer;margin-left:auto">📱 이 기기에만 저장</button></div>
+  <p class="sub">이상호·박정언 동업자 전용. 사람을 적어 두면 연락할 날을 달력에 띄우고 멘트를 만들어 드립니다. (로그인 전에는 이 기기에만 저장, 손님 화면에는 안 나옵니다)</p>
+  <div class="me"><span class="meN" id="meName"></span><button type="button" class="tag" id="srvChip" style="border:0;cursor:pointer;margin-left:auto">📱 이 기기에만 저장</button></div>
+
+  <div class="pick" id="pick" hidden><div class="pk"><h2>누구로 들어갈까요?</h2><p class="tip">처음 한 번만 고르면 이 휴대폰이 기억합니다.</p>
+    <button type="button" class="pk1" data-pk="이상호">이상호로 들어가기</button><button type="button" class="pk2" data-pk="박정언">박정언으로 들어가기</button>
+    <p class="tip">등록·보낸 기록에 고른 이름이 자동으로 남습니다. 나중에 바꾸려면 「설정·함께 → 사용자 바꾸기」.</p><a href="index.html" style="font-size:14px;color:#6B7183">← 처음 화면으로</a></div></div>
 
   <!-- 달력 (첫 화면) -->
   <section class="v" id="v-cal">
@@ -220,6 +229,7 @@ details.more2 .fm{gap:10px}
     <section class="box fm"><h2>소속</h2>
       <label class="fl"><span>멘트 끝에 붙는 소속 <em>(고객님 멘트: 「– 소속 이름 드림」, 비우면 이름만)</em></span><input id="org" maxlength="20"></label>
       <div class="r"><button class="btn2 pri" type="button" id="orgSv">저장</button></div></section>
+    <section class="box fm" id="userBox"><h2>👤 사용자 바꾸기</h2><p class="tip" id="userSt"></p><div class="seg" id="meSeg"></div></section>
     <section class="box fm" id="srvBox"><h2>☁ 서버로 두 사람이 함께 보기</h2>
       <p class="tip" id="srvSt">서버 상태 확인 중…</p>
       <div class="fm" id="srvIn" hidden><label class="fl"><span>로그인 이메일 <em>(서버 「인맥 명단」에 적은 이메일 — 이상호·박정언 두 분만)</em></span><input id="srvEm" type="email" inputmode="email" autocomplete="email" placeholder="example@naver.com"></label>
@@ -251,7 +261,7 @@ details.more2 .fm{gap:10px}
 <script>
 (function () {
   var R = DECO_REL, E = DECO.esc, $ = function (id) { return document.getElementById(id); }, DB = R.load(), VIEW = 'cal', TREL = 'hyung';
-  var TD = R.today(), CM = TD.slice(0, 7), SEL = TD, OPF = 'all', FREL = 'all', FOP = 'all', FSORT = 'last', TOPV = 'today';
+  var TD = R.today(), CM = TD.slice(0, 7), SEL = TD, OPF = 'me', FREL = 'all', FOP = 'me', FSORT = 'last', TOPV = 'today';
   function save() { R.save(DB); if (window.DECO_RELSYNC) DECO_RELSYNC.changed(); }
   function uid() { return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
   function find(id) { return DB.people.filter(function (p) { return p.id === id; })[0]; }
@@ -267,8 +277,13 @@ details.more2 .fm{gap:10px}
   function shrink(file) { return new Promise(function (ok, no) { var im = new Image(), u = URL.createObjectURL(file); im.onload = function () { var s = Math.min(1, 1280 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', .82)); }; im.onerror = no; im.src = u; }); }
 
   // ── 나 ──
-  function meDraw() { var me = R.me(); $('meSeg').innerHTML = R.OPS.map(function (n) { return '<button type="button" aria-pressed="' + (me === n) + '" data-me="' + n + '">' + n + '</button>'; }).join(''); }
-  $('meSeg').addEventListener('click', function (e) { var b = e.target.closest('[data-me]'); if (!b) return; R.me(b.dataset.me); meDraw(); draw(); });
+  function locked() { return SST && SST.st === 'on' && R.OPS.indexOf(SST.name) >= 0; }
+  function meDraw() { if (locked() && R.me() !== SST.name) R.me(SST.name); var me = R.me(), lk = locked();
+    $('meName').textContent = me ? me + '님' : ''; $('meName').dataset.n = me; $('meName').hidden = !me; $('pick').hidden = !!me;
+    $('meSeg').innerHTML = R.OPS.map(function (n) { return '<button type="button" aria-pressed="' + (me === n) + '" data-me="' + n + '"' + (lk ? ' disabled' : '') + '>' + n + '</button>'; }).join('');
+    $('userSt').textContent = lk ? '로그인한 계정(' + SST.name + ')으로 고정됩니다. 다른 사람으로 쓰려면 아래에서 로그아웃한 뒤 그 사람 계정으로 로그인하세요.' : '이 휴대폰을 쓰는 사람을 고릅니다. 지금: ' + (me || '안 고름'); }
+  $('meSeg').addEventListener('click', function (e) { var b = e.target.closest('[data-me]'); if (!b || locked()) return; R.me(b.dataset.me); meDraw(); draw(); toast(b.dataset.me + '님으로 바꿨습니다.'); });
+  $('pick').addEventListener('click', function (e) { var b = e.target.closest('[data-pk]'); if (!b) return; R.me(b.dataset.pk); OPF = FOP = 'me'; meDraw(); draw(); });
 
   // ── 화면 바꾸기 ──
   function go(v) { VIEW = v; [].forEach.call(document.querySelectorAll('.bn [data-v]'), function (b) { b.setAttribute('aria-selected', b.dataset.v === v); });
@@ -277,7 +292,7 @@ details.more2 .fm{gap:10px}
 
   // ══ 달력 ══
   function evsOf(from, to) { var M = {}, due = {};
-    DB.people.forEach(function (p) { if (OPF !== 'all' && p.who !== OPF) return;
+    DB.people.forEach(function (p) { var of = OPF === 'me' ? R.me() : OPF; if (of && of !== 'all' && p.who !== of) return;
       R.due(p, TD).forEach(function (x) { due[p.id + '|' + x.k] = x; var d = x.late > 0 ? TD : x.date; if (d >= from && d <= to) (M[d] = M[d] || []).push({ p: p, x: x, due: 1 }); });
       R.plan(p, from, to).forEach(function (x) { if (due[p.id + '|' + x.k]) return; if (!x.sent && x.date < TD) return; (M[x.date] = M[x.date] || []).push({ p: p, x: x }); }); });
     Object.keys(M).forEach(function (d) { M[d].sort(function (a, b) { return (a.x.sent - b.x.sent) || ((b.x.late || 0) - (a.x.late || 0)); }); });
@@ -288,7 +303,7 @@ details.more2 .fm{gap:10px}
     var cells = [], end = new Date(y, m, 0); var weeks = Math.ceil((first.getDay() + end.getDate()) / 7), last = new Date(start); last.setDate(start.getDate() + weeks * 7 - 1);
     var M = evsOf(R.ymd(start), R.ymd(last));
     $('mt').textContent = y + '년 ' + m + '월';
-    $('opF').innerHTML = [['all', '모두'], ['이상호', '이상호'], ['박정언', '박정언']].map(function (o) { return '<button type="button" data-o="' + o[0] + '" aria-pressed="' + (OPF === o[0]) + '">' + o[1] + '</button>'; }).join('');
+    $('opF').innerHTML = [['me', '내 연락'], ['all', '모두']].map(function (o) { return '<button type="button" data-o="' + o[0] + '" aria-pressed="' + (OPF === o[0]) + '">' + o[1] + '</button>'; }).join('');
     var h = '<div class="w">일</div><div class="w">월</div><div class="w">화</div><div class="w">수</div><div class="w">목</div><div class="w">금</div><div class="w">토</div>';
     for (var i = 0; i < weeks * 7; i++) { var d = new Date(start); d.setDate(start.getDate() + i); var s = R.ymd(d), L = M[s] || [];
       h += '<div class="c' + (s.slice(0, 7) !== CM ? ' o' : '') + (s === TD ? ' t' : '') + (s === SEL ? ' sel' : '') + '" data-d="' + s + '"><span class="n' + (d.getDay() === 0 ? ' su' : d.getDay() === 6 ? ' sa' : '') + '">' + d.getDate() + '</span>' +
@@ -393,9 +408,9 @@ details.more2 .fm{gap:10px}
   // ══ 인맥 목록 ══
   function peopleDraw() { var q = $('q').value.trim(), qd = R.digits(q);
     $('fRel').innerHTML = [{ k: 'all', n: '관계 모두' }].concat(R.RELS).map(function (r) { return '<button type="button" data-r="' + r.k + '" aria-pressed="' + (FREL === r.k) + '">' + r.n + '</button>'; }).join('');
-    $('fOp').innerHTML = [['all', '운영자 모두'], ['이상호', '이상호'], ['박정언', '박정언']].map(function (o) { return '<button type="button" data-o="' + o[0] + '" aria-pressed="' + (FOP === o[0]) + '">' + o[1] + '</button>'; }).join('');
+    $('fOp').innerHTML = [['me', '내 연락'], ['all', '두 사람 모두']].map(function (o) { return '<button type="button" data-o="' + o[0] + '" aria-pressed="' + (FOP === o[0]) + '">' + o[1] + '</button>'; }).join('');
     $('fSort').innerHTML = [['last', '마지막 연락 오래된 순'], ['met', '최근 만난 순'], ['name', '이름순']].map(function (o) { return '<button type="button" data-s="' + o[0] + '" aria-pressed="' + (FSORT === o[0]) + '">' + o[1] + '</button>'; }).join('');
-    var L = DB.people.filter(function (p) { return (FREL === 'all' || p.rel === FREL) && (FOP === 'all' || p.who === FOP) &&
+    var L = DB.people.filter(function (p) { return (FREL === 'all' || p.rel === FREL) && (FOP === 'all' || !R.me() || p.who === (FOP === 'me' ? R.me() : FOP)) &&
       (!q || [p.name, p.company, p.place, p.story, p.job, p.loc, p.intro].join(' ').indexOf(q) >= 0 || (qd.length >= 4 && R.digits(p.phone).indexOf(qd) >= 0)); });
     L.sort(FSORT === 'name' ? function (a, b) { return a.name.localeCompare(b.name, 'ko'); } : FSORT === 'met' ? function (a, b) { return (b.met || '').localeCompare(a.met || ''); } : function (a, b) { return (R.lastAt(a) || 0) - (R.lastAt(b) || 0); });
     $('peopleL').innerHTML = L.length ? L.map(function (p) { var la = R.lastAt(p), dn = R.due(p, TD).length;
@@ -546,10 +561,9 @@ details.more2 .fm{gap:10px}
   $('srvUp').onclick = function () { $('srvM').textContent = '서버와 합치는 중…'; DECO_RELSYNC.upload().then(function (n) { DB = R.load(); draw(); $('srvM').textContent = '✔ 올렸습니다 (' + n + '건). 이제 두 분이 같은 목록을 봅니다.'; srvDraw(); }, function (e) { $('srvM').textContent = '올리지 못했습니다: ' + (e && e.message || ''); }); };
   $('srvNow').onclick = function () { DECO_RELSYNC.sync().then(function () { $('srvM').textContent = '맞췄습니다.'; }); };
   $('srvOut').onclick = function () { DECO_RELSYNC.logout().then(function () { $('srvM').textContent = '로그아웃했습니다. 이 기기에 저장된 인맥은 그대로 남습니다.'; }); };
-  if (window.DECO_RELSYNC) DECO_RELSYNC.init({ get: function () { return DB; }, draw: function () { DB = R.load(); draw(); }, toast: toast, cardGet: cardGet, cardPut: cardPut, status: function (s) { SST = s; srvDraw(); } });
+  if (window.DECO_RELSYNC) DECO_RELSYNC.init({ get: function () { return DB; }, draw: function () { DB = R.load(); draw(); }, toast: toast, cardGet: cardGet, cardPut: cardPut, status: function (s) { var was = R.me(); SST = s; srvDraw(); meDraw(); if (R.me() !== was) draw(); } });
   meDraw(); form(null);
   var h = (location.hash || '').slice(1); go(/^(cal|people|add|tpl|set)$/.test(h) ? h : 'cal');
-  if (!R.me()) toast('맨 위 「나는」에서 이상호·박정언 중 골라 주세요.');
 })();
 </script>
 </body>
