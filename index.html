@@ -296,7 +296,7 @@ body.home::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:no
     <a href="sns.html"><i aria-hidden="true">✍️</i><b>홍보 글 만들기</b><span>사진으로 인스타그램·블로그 글 자동 작성</span></a>
     <a href="custedit.html"><i aria-hidden="true">🧾</i><b>손님 화면 금액·내역</b><span>엘리베이터 광고·요즘 트렌드·단가표 고치고 손님 화면에 올리기</span></a>
   </nav>
-  <h2 class="grp fold">관리·설정 <small>7가지</small></h2>
+  <h2 class="grp fold">관리·설정 <small>8가지</small></h2>
   <nav class="menu tiles" aria-label="관리·설정">
     <a href="stats.html"><i aria-hidden="true">📊</i><b>매출·계약 현황</b><span>월별 매출, 받을 돈(수금), 자료 백업·엑셀</span></a>
     <a href="prices.html"><i aria-hidden="true">🏷️</i><b>가격표 관리</b><span>패키지·항목 단가 고치기, 새 항목 추가</span></a>
@@ -304,6 +304,7 @@ body.home::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:no
     <a href="memo.html"><i aria-hidden="true">📝</i><b>메모장</b><span>할 일·자재·전화 내용</span></a>
     <a href="trash.html"><i aria-hidden="true">🛟</i><b>휴지통</b><span>실수로 지운 것 30일 안에 되살리기</span></a>
     <a href="guide.html"><i aria-hidden="true">❓</i><b>사용 안내</b><span>손님 전화부터 시공 끝까지 무엇을 누르면 되는지</span></a>
+    <button type="button" id="updBtn"><i aria-hidden="true">🔄</i><b>최신판 받기</b><span id="updTxt">새로 바뀐 화면으로 바꾸기 (자료는 그대로)</span></button>
     <button type="button" id="installBtn"><i aria-hidden="true">📲</i><b>휴대폰에 설치</b><span id="instTxt">홈 화면에 아이콘 만들기</span></button>
   </nav>
   <h2 class="grp fold">우리 시공 사례 <small>눌러서 크게</small></h2>
@@ -316,6 +317,17 @@ body.home::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:no
   <p class="inst">※ 지금은 견적이 <b>이 기기에만</b> 저장됩니다. 다른 기기에서 보려면 견적서를 PDF로 저장해 보내 주세요.</p>
 </div>
 <script src="common.js"></script>
+<script>
+(function () { var D = window.DECO; if (!D || !D.appUpdate) return;
+  function go(b) { if (b) { b.disabled = true; } var t = document.getElementById('updTxt'); if (t) t.textContent = '받는 중… (자료는 그대로)'; D.appUpdate(); }
+  document.getElementById('updBtn').onclick = function () { go(this); };
+  var c = document.createElement('div'); c.id = 'verC'; c.style.cssText = 'position:fixed;right:calc(8px + env(safe-area-inset-right,0px));bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:50;font-size:11px;color:#8A7F74;background:rgba(255,255,255,.75);padding:2px 6px;border-radius:6px;pointer-events:none'; document.body.appendChild(c);
+  Promise.all([D.verNow(), D.verNew()]).then(function (v) { var now = v[0], nw = v[1];
+    c.textContent = '판 ' + (now || nw || '?'); var u = document.getElementById('updTxt'); if (u && now) u.textContent = '지금 ' + now + '판' + (nw > now ? ' → 새 ' + nw + '판 있음' : ' (최신)') + ' · 자료는 그대로';
+    if (nw && now && nw > now) { var b = document.createElement('button'); b.type = 'button'; b.id = 'newVer';
+      b.style.cssText = 'position:sticky;top:0;z-index:60;display:block;width:100%;border:0;padding:14px 16px;font:inherit;font-size:17px;font-weight:800;color:#fff;background:#2E6A4E;cursor:pointer';
+      b.textContent = '✨ 새 판(' + nw + ')이 나왔습니다 · 눌러서 바꾸기'; b.onclick = function () { b.textContent = '바꾸는 중…'; go(null); }; document.body.insertBefore(b, document.body.firstChild); } }); })();
+</script>
 <script src="sync.js"></script>
 <script src="rel-core.js"></script>
 <script>

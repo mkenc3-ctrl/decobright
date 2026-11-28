@@ -516,6 +516,14 @@
       document.body.appendChild(d); var go = function () { D.sha(document.getElementById('stP').value.trim()).then(function (h) { if (h === D.staff()) { try { sessionStorage.setItem('deco-unlock', '1'); } catch (e) {} st.remove(); d.remove(); } else { document.getElementById('stM').textContent = '번호가 맞지 않습니다.'; } }); };
       document.getElementById('stG').onclick = go; document.getElementById('stP').onkeydown = function (e) { if (e.key === 'Enter') go(); }; }); })();
   window.addEventListener('load', function () { setTimeout(D.ntfCheck, 4000); });
+  // ── 최신판 받기: 화면 저장본(캐시)만 지우고 다시 불러옴. 견적·고객·인맥 자료(localStorage·IndexedDB)는 건드리지 않음 ──
+  D.verNow = function () { return window.caches ? caches.keys().then(function (K) { var v = K.filter(function (k) { return /^deco-v\d+$/.test(k); }).map(function (k) { return +k.slice(6); }).sort(function (a, b) { return b - a; })[0]; return v || 0; }) : Promise.resolve(0); };
+  D.verNew = function () { return fetch('sw.js?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) { var m = /deco-v(\d+)/.exec(t); return m ? +m[1] : 0; }).catch(function () { return 0; }); };
+  D.appUpdate = function () { var sw = navigator.serviceWorker;
+    return (sw && sw.getRegistration ? sw.getRegistration().then(function (r) { return r && r.update(); }) : Promise.resolve()).catch(function () {})
+      .then(function () { return window.caches ? caches.keys().then(function (K) { return Promise.all(K.filter(function (k) { return /^deco-/.test(k); }).map(function (k) { return caches.delete(k); })); }) : null; }).catch(function () {})
+      .then(function () { location.replace(location.pathname + '?r=' + Date.now() + location.hash); }); };
+
   if ('serviceWorker' in navigator && /^(https:|http:\/\/localhost)/.test(location.href)) {
     window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
     // 앱이 새 버전으로 바뀌면 아래에 알림 (쓰던 글이 날아가지 않게 자동으로 새로 고치지 않음)

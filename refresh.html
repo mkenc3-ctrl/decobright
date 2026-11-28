@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>최신판 받기 · 데코브라이트</title>
+<style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:"Noto Sans KR",system-ui,sans-serif;background:linear-gradient(160deg,#3B2F2A,#5A4637 55%,#2E6A4E);padding:24px max(16px,env(safe-area-inset-left,0px));box-sizing:border-box}
+.b{background:#fff;border-radius:16px;padding:28px 20px;max-width:380px;width:100%;text-align:center;display:grid;gap:14px}
+h1{margin:0;font-size:22px;color:#3B2F2A}p{margin:0;font-size:17px;line-height:1.6;color:#3B2F2A}small{color:#8A7F74;font-size:14px}
+a.go{display:block;padding:18px;border-radius:12px;background:#2E6A4E;color:#fff;font-size:20px;font-weight:800;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="b">
+  <h1>🔄 최신판 받기</h1>
+  <p id="m">최신판으로 바꾸는 중입니다…</p>
+  <a class="go" id="go" href="index.html" hidden>처음 화면으로</a>
+  <small>견적·고객·인맥 자료는 그대로 남습니다. (화면 저장본만 새로 받음)</small>
+</div>
+<script>
+(function () {
+  var m = document.getElementById('m'), go = document.getElementById('go'), t = Date.now(), sw = navigator.serviceWorker;
+  function done(v) { m.innerHTML = v ? '최신판 <b>deco-v' + v + '</b>로 바뀌었습니다.' : '최신판으로 바뀌었습니다.'; go.href = 'index.html?r=' + t; go.hidden = false; }
+  // 화면 저장본(캐시)만 지움 — localStorage·IndexedDB(자료)는 건드리지 않음
+  (window.caches ? caches.keys().then(function (K) { return Promise.all(K.filter(function (k) { return /^deco-/.test(k); }).map(function (k) { return caches.delete(k); })); }) : Promise.resolve())
+    .then(function () { if (!sw) return; return sw.getRegistration().then(function (r) { if (r) return r.update().catch(function () {}); return sw.register('sw.js').catch(function () {}); }); })
+    .catch(function () {})
+    .then(function () { return fetch('sw.js?t=' + t, { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (s) { var x = /deco-v(\d+)/.exec(s); return x ? +x[1] : 0; }).catch(function () { return 0; }); })
+    .then(done);
+})();
+</script>
+</body>
+</html>
