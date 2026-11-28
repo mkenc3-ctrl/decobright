@@ -21,6 +21,8 @@ body.app{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 .pk{background:#fff;border-radius:16px;padding:26px 20px;width:100%;max-width:380px;display:grid;gap:14px;text-align:center}.pk h2{margin:0;font-size:22px}
 .pk button{border:0;border-radius:12px;padding:20px 12px;font-size:20px;font-weight:700;color:#fff;cursor:pointer}.pick .pk button.pk1{background:var(--op1)!important;color:#fff!important}.pick .pk button.pk2{background:var(--op2)!important;color:#fff!important}
 .seg button:disabled{opacity:.45}
+.mcs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mc{min-height:90px;border:1px dashed #C9CDD6;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#8A8F9C;font-size:13px;position:relative;overflow:hidden}.mc img{width:100%;display:block}.mc button{position:absolute;top:4px;right:4px;border:0;border-radius:6px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;padding:3px 7px;cursor:pointer}
+.bigc{max-width:100%;border-radius:8px;display:block;margin:6px 0}
 .me{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 10px;font-size:15px;font-weight:700}
 .seg{display:inline-flex;border:1px solid var(--bd);border-radius:10px;overflow:hidden}
 .seg button{font:inherit;font-size:15px;font-weight:800;height:40px;padding:0 14px;border:0;background:#fff;color:var(--ink2);cursor:pointer}
@@ -229,6 +231,15 @@ details.more2 .fm{gap:10px}
     <section class="box fm"><h2>소속</h2>
       <label class="fl"><span>멘트 끝에 붙는 소속 <em>(고객님 멘트: 「– 소속 이름 드림」, 비우면 이름만)</em></span><input id="org" maxlength="20"></label>
       <div class="r"><button class="btn2 pri" type="button" id="orgSv">저장</button></div></section>
+    <section class="box fm" id="mcBox"><h2>📇 내 명함 <small id="mcWho"></small></h2>
+      <p class="tip">지금 쓰는 사람(<b id="mcWho2"></b>)의 명함입니다. 앞면·뒷면 2장까지. 멘트 보내기 창의 「📇 내 명함 보내기」로 카톡에 사진과 멘트를 함께 보냅니다.</p>
+      <div class="mcs"><div class="mc" id="mcF"></div><div class="mc" id="mcB"></div></div>
+      <div class="r"><label class="btn2" style="cursor:pointer">📷 앞면 찍기·고르기<input type="file" accept="image/*" id="mcInF" hidden></label><label class="btn2" style="cursor:pointer">📷 뒷면<input type="file" accept="image/*" id="mcInB" hidden></label></div>
+      <div class="two"><label class="fl"><span>이름</span><input id="mcN" maxlength="20"></label><label class="fl"><span>휴대폰</span><input id="mcT" inputmode="tel" maxlength="20"></label></div>
+      <div class="two"><label class="fl"><span>회사</span><input id="mcC" maxlength="30"></label><label class="fl"><span>직함</span><input id="mcJ" maxlength="20"></label></div>
+      <label class="fl"><span>이메일·주소 등 <em>(선택)</em></span><input id="mcE" maxlength="80"></label>
+      <div class="r"><button class="btn2 pri" type="button" id="mcSv">명함 글 저장</button><button class="btn2" type="button" id="mcCp">🪪 연락처 글 복사</button></div>
+      <p class="msg" id="mcM" role="status"></p></section>
     <section class="box fm" id="userBox"><h2>👤 사용자 바꾸기</h2><p class="tip" id="userSt"></p><div class="seg" id="meSeg"></div></section>
     <section class="box fm" id="srvBox"><h2>☁ 서버로 두 사람이 함께 보기</h2>
       <p class="tip" id="srvSt">서버 상태 확인 중…</p>
@@ -272,6 +283,22 @@ details.more2 .fm{gap:10px}
 
   // ── 명함 사진 (IndexedDB) ──
   var idb = null; function db() { return idb || (idb = new Promise(function (ok, no) { var r = indexedDB.open('deco-rel', 1); r.onupgradeneeded = function () { r.result.createObjectStore('card'); }; r.onsuccess = function () { ok(r.result); }; r.onerror = function () { no(r.error); }; })); }
+  // ── 내 명함 (운영자마다 따로: 사진은 card 저장소 me_이름_f / me_이름_b, 글은 DB.mycard[이름]) ──
+  function mcK(s) { return 'me_' + (R.me() || 'x') + '_' + s; }
+  function mcD() { DB.mycard = DB.mycard || {}; var n = R.me() || 'x'; return DB.mycard[n] = DB.mycard[n] || {}; }
+  function mcHas() { return Promise.all([cardGet(mcK('f')), cardGet(mcK('b'))]).then(function (L) { return !!(L[0] || L[1]); }); }
+  function mcText() { var c = mcD(); if (!c.n && !c.t) return ''; return '[명함] ' + [c.n, c.j].filter(Boolean).join(' ') + (c.c ? ' · ' + c.c : '') + (c.t ? '\n휴대폰 ' + c.t : '') + (c.e ? '\n' + c.e : ''); }
+  function mcFiles() { var nm = R.me() || '명함'; return Promise.all([cardGet(mcK('f')), cardGet(mcK('b'))]).then(function (L) { var F = [];
+    L.forEach(function (u, i) { if (!u) return; var a = u.split(','), b = atob(a[1]), n = b.length, x = new Uint8Array(n); while (n--) x[n] = b.charCodeAt(n); F.push(new File([x], nm + '_명함' + (i ? '_뒷면' : '') + '.jpg', { type: 'image/jpeg' })); }); return F; }); }
+  function mcDraw() { var me = R.me() || ''; $('mcWho').textContent = me ? '(' + me + ')' : ''; $('mcWho2').textContent = me || '사람 안 고름'; var c = mcD();
+    $('mcN').value = c.n || me; $('mcT').value = c.t || ''; $('mcC').value = c.c != null ? c.c : (DB.org || ''); $('mcJ').value = c.j || ''; $('mcE').value = c.e || '';
+    ['f', 'b'].forEach(function (s) { var el = $(s === 'f' ? 'mcF' : 'mcB'); cardGet(mcK(s)).then(function (u) { el.innerHTML = u ? '<img alt="' + (s === 'f' ? '앞면' : '뒷면') + '" src="' + u + '"><button type="button" data-mcx="' + s + '">지우기</button>' : (s === 'f' ? '앞면 없음' : '뒷면 없음'); }); }); }
+  function mcSet(s, u) { return cardPut(mcK(s), u).then(function () { var c = mcD(); c[s] = u ? Date.now() : 0; DB.cfgUpd = Date.now(); save(); mcDraw(); }); }
+  ['f', 'b'].forEach(function (s) { $(s === 'f' ? 'mcInF' : 'mcInB').onchange = function () { var f = this.files[0]; this.value = ''; if (!f) return; if (!R.me()) { $('mcM').textContent = '먼저 「사용자 바꾸기」에서 이름을 골라 주세요.'; return; }
+    shrink(f).then(function (u) { return mcSet(s, u); }).then(function () { $('mcM').textContent = '✔ 명함 ' + (s === 'f' ? '앞면' : '뒷면') + '을 저장했습니다.'; }, function () { $('mcM').textContent = '사진을 읽지 못했습니다.'; }); }; });
+  $('mcBox').addEventListener('click', function (e) { var b = e.target.closest('[data-mcx]'); if (b) mcSet(b.dataset.mcx, null).then(function () { $('mcM').textContent = '지웠습니다.'; }); });
+  $('mcSv').onclick = function () { var c = mcD(); c.n = $('mcN').value.trim(); c.t = R.fmtTel ? R.fmtTel($('mcT').value) : $('mcT').value.trim(); c.c = $('mcC').value.trim(); c.j = $('mcJ').value.trim(); c.e = $('mcE').value.trim(); DB.cfgUpd = Date.now(); save(); mcDraw(); $('mcM').textContent = '✔ 명함 글을 저장했습니다.'; };
+  $('mcCp').onclick = function () { var t = mcText(); if (!t) { $('mcM').textContent = '이름·휴대폰을 적고 「명함 글 저장」을 먼저 눌러 주세요.'; return; } (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { $('mcM').textContent = '✔ 복사했습니다. 카톡에 붙여넣으세요.'; }, function () { $('mcM').textContent = t; }); };
   function cardGet(id) { return db().then(function (d) { return new Promise(function (ok) { var q = d.transaction('card').objectStore('card').get(id); q.onsuccess = function () { ok(q.result || null); }; q.onerror = function () { ok(null); }; }); }).catch(function () { return null; }); }
   function cardPut(id, v) { return db().then(function (d) { return new Promise(function (ok) { var t = d.transaction('card', 'readwrite'); if (v) t.objectStore('card').put(v, id); else t.objectStore('card').delete(id); t.oncomplete = function () { ok(true); }; t.onerror = function () { ok(false); }; }); }); }
   function shrink(file) { return new Promise(function (ok, no) { var im = new Image(), u = URL.createObjectURL(file); im.onload = function () { var s = Math.min(1, 1280 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', .82)); }; im.onerror = no; im.src = u; }); }
@@ -370,10 +397,18 @@ details.more2 .fm{gap:10px}
   function send(p, text, x) { var ph = R.digits(p.phone);
     $('dlgB').innerHTML = '<h3>💬 ' + E(p.name) + '님께' + (x ? ' · ' + E(x.n) : '') + '</h3><p class="tip">고칠 곳이 있으면 고친 뒤 복사하세요. 카톡 대화방 입력칸을 길게 눌러 「붙여넣기」.</p><textarea id="dT"></textarea>' +
       '<div class="bb"><button class="btn2 y" type="button" id="dCp">📋 복사하기</button>' + (navigator.share ? '<button class="btn2" type="button" id="dSh">💬 카톡 고르기</button>' : '') + (ph ? '<button class="btn2" type="button" id="dSms">✉️ 문자로</button><a class="btn2" href="tel:' + E(ph) + '">📞 전화</a>' : '') + '</div>' +
+      '<div class="bb"><button class="btn2" type="button" id="dMc">📇 내 명함 보내기</button><button class="btn2" type="button" id="dMt">🪪 연락처 글 넣기</button></div>' + (x && x.k === 'd1' ? '<label class="fl" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="dMcAdd" style="width:22px;height:22px"><span>「명함도 함께 보내드립니다」 넣기</span></label>' : '') + '<div id="dMcV"></div>' +
       '<p class="msg2" id="dM" role="status"></p><div class="r"><button class="btn2 ok" type="button" id="dOk" style="flex:1;min-height:50px">✔ 보냈어요 (기록)</button><button class="btn2" type="button" id="dX">닫기</button></div>';
     $('dlg').hidden = false; var ta = $('dT'); ta.value = text;
     $('dCp').onclick = function () { cp(ta, $('dM'), '✔ 복사했습니다. 카톡에 붙여넣은 뒤 「보냈어요」를 눌러 주세요.'); };
     if ($('dSh')) $('dSh').onclick = function () { navigator.share({ text: ta.value }).catch(function () {}); };
+    var ADD = ' 제 명함도 함께 보내드립니다.';
+    function addLine(on) { var v = ta.value.split(ADD).join(''); if (on) { var m = /(\s*– [^–]*)$/.exec(v); v = m ? v.slice(0, m.index) + ADD + m[1] : v + ADD; } ta.value = v; }
+    if ($('dMcAdd')) { mcHas().then(function (h) { $('dMcAdd').checked = h; addLine(h); }); $('dMcAdd').onchange = function () { addLine(this.checked); }; }
+    $('dMt').onclick = function () { var t = mcText(); if (!t) { $('dM').textContent = '「설정·함께 → 내 명함」에 이름·전화를 먼저 적어 주세요.'; return; } if (ta.value.indexOf(t) < 0) ta.value = ta.value + '\n\n' + t; $('dM').textContent = '✔ 연락처 글을 넣었습니다. 복사하거나 카톡 고르기를 누르세요.'; };
+    $('dMc').onclick = function () { mcFiles().then(function (F) { if (!F.length) { $('dM').textContent = '「설정·함께 → 내 명함」에서 명함 사진을 먼저 올려 주세요.'; return; }
+      if (navigator.canShare && navigator.canShare({ files: F })) { navigator.share({ files: F, text: ta.value }).then(function () { $('dM').textContent = '✔ 보냈으면 「보냈어요」를 눌러 주세요. (사진만 가고 글이 빠지면 「복사하기」 후 붙여넣기)'; }).catch(function () {}); return; }
+      $('dMcV').innerHTML = '<p class="tip">이 휴대폰은 사진 공유가 안 됩니다. 아래 명함을 <b>길게 눌러 저장</b>한 뒤 카톡에서 사진으로 보내세요.</p>' + F.map(function (f) { return '<img class="bigc" alt="내 명함" src="' + URL.createObjectURL(f) + '">'; }).join(''); }); };
     if ($('dSms')) $('dSms').onclick = function () { location.href = 'sms:' + ph + (/iPhone|iPad/.test(navigator.userAgent) ? '&' : '?') + 'body=' + encodeURIComponent(ta.value); };
     $('dX').onclick = close;
     $('dOk').onclick = function () { if (x) mark(p, x, ta.value); else log(p, { kind: 'sent', step: '안부 메시지', text: ta.value }); save(); close(); draw(); toast('보냄으로 기록했습니다.'); }; }
@@ -542,7 +577,7 @@ details.more2 .fm{gap:10px}
   var DEFER = null; window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); DEFER = e; $('inst').hidden = false; });
   $('inst').onclick = function () { if (DEFER) { DEFER.prompt(); DEFER = null; $('inst').hidden = true; } };
 
-  function draw() { TD = R.today(); if (VIEW === 'cal') { topDraw(); calDraw(); } if (VIEW === 'people') peopleDraw(); if (VIEW === 'tpl') tplDraw(); if (VIEW === 'set') $('org').value = DB.org || ''; }
+  function draw() { TD = R.today(); if (VIEW === 'cal') { topDraw(); calDraw(); } if (VIEW === 'people') peopleDraw(); if (VIEW === 'tpl') tplDraw(); if (VIEW === 'set') { $('org').value = DB.org || ''; mcDraw(); } }
   // ══ 서버 함께 보기 ══
   var SST = { st: 'off' };
   function srvDraw() { var s = SST, RS = window.DECO_RELSYNC, ini = RS && RS.inited(), T = {

@@ -27,12 +27,14 @@
   function merge(rows) { var DB = H.get(), sent = rd(K_SENT, {}), n = 0, over = [];
     DB.gone = DB.gone || {};
     rows.forEach(function (row) { var q = row.data || {}, id = row.id;
-      if (id === '_cfg') { if ((q.upd || 0) > (DB.cfgUpd || 0)) { DB.tpl = q.tpl || {}; DB.org = q.org != null ? q.org : DB.org; DB.cfgUpd = q.upd; n++; } return; }
+      if (id === '_cfg') { if ((q.upd || 0) > (DB.cfgUpd || 0)) { DB.tpl = q.tpl || {}; DB.org = q.org != null ? q.org : DB.org; var om = DB.mycard || {}; DB.mycard = q.mycard || om;
+          Object.keys(DB.mycard).forEach(function (nm) { ['f', 'b'].forEach(function (s) { if ((DB.mycard[nm] || {})[s] !== (om[nm] || {})[s] && H.cardPut) H.cardPut('me_' + nm + '_' + s, null); }); }); DB.cfgUpd = q.upd; n++; } return; }
       var i = -1; DB.people.forEach(function (p, k) { if (p.id === id) i = k; }); var p = i >= 0 ? DB.people[i] : null;
       if (q._del) { if (p && (p.upd || 0) <= (q.upd || 0)) { DB.people.splice(i, 1); n++; if (H.cardPut) H.cardPut(id, null); } DB.gone[id] = Math.max(DB.gone[id] || 0, q.upd || 1); sent[id] = js({ _del: true, upd: q.upd }); return; }
       if (!p) { if (DB.gone[id] && DB.gone[id] >= (q.upd || 0)) return; DB.people.push(q); sent[id] = js(q); n++; return; }
       var dirty = sent[id] !== js(p), logs = {}; (p.log || []).concat(q.log || []).forEach(function (l) { logs[l.at + '|' + l.kind] = l; });
       var done = Object.assign({}, p.done || {}, q.done || {});
+      if ((q.upd || 0) > (p.upd || 0) && String(q.cardAt || q.card || '') !== String(p.cardAt || p.card || '') && H.cardPut) H.cardPut(id, null);
       if ((q.upd || 0) > (p.upd || 0)) { if (dirty && js(p) !== js(q)) over.push((q.editBy || '상대') + '님이 ' + (q.name || '') + ' 자료를 더 최근에 고쳐 그 내용으로 바꿨습니다');
         Object.keys(p).forEach(function (k) { if (!(k in q)) delete p[k]; }); Object.keys(q).forEach(function (k) { p[k] = q[k]; }); n++; }
       p.done = done; p.log = Object.keys(logs).map(function (k) { return logs[k]; }).sort(function (a, b) { return a.at - b.at; });
@@ -50,7 +52,7 @@
   function push() { var DB = H.get(), sent = rd(K_SENT, {}), rows = [];
     DB.people.forEach(function (p) { if (sent[p.id] !== js(p)) rows.push({ id: p.id, data: p }); });
     Object.keys(DB.gone || {}).forEach(function (id) { var d = { _del: true, upd: DB.gone[id] }; if (sent[id] !== js(d) && !DB.people.some(function (p) { return p.id === id; })) rows.push({ id: id, data: d }); });
-    var cfg = { tpl: DB.tpl || {}, org: DB.org, upd: DB.cfgUpd || 0 }; if (DB.cfgUpd && sent._cfg !== js(cfg)) rows.push({ id: '_cfg', data: cfg });
+    var cfg = { tpl: DB.tpl || {}, org: DB.org, mycard: DB.mycard || {}, upd: DB.cfgUpd || 0 }; if (DB.cfgUpd && sent._cfg !== js(cfg)) rows.push({ id: '_cfg', data: cfg });
     if (!rows.length) return Promise.resolve(0);
     var chunks = []; for (var i = 0; i < rows.length; i += 50) chunks.push(rows.slice(i, i + 50));
     return chunks.reduce(function (pr, ch) { return pr.then(function () { return C.from('rel_people').upsert(ch, { onConflict: 'id' }).then(function (r) { if (r.error) throw r.error;
@@ -59,8 +61,9 @@
   // ── 명함 사진 (비공개 저장 공간) ──
   function d2b(u) { var a = u.split(','), b = atob(a[1]), n = b.length, x = new Uint8Array(n); while (n--) x[n] = b.charCodeAt(n); return new Blob([x], { type: 'image/jpeg' }); }
   function b2d(b) { return new Promise(function (ok) { var f = new FileReader(); f.onload = function () { ok(f.result); }; f.readAsDataURL(b); }); }
-  function cards() { var DB = H.get(), up = rd(K_CUP, {}), B = C.storage.from('relcard');
-    return DB.people.reduce(function (pr, p) { return pr.then(function () { var v = String(p.cardAt || p.card || '');
+  function cards() { var DB = H.get(), up = rd(K_CUP, {}), B = C.storage.from('relcard'), L = DB.people.map(function (p) { return { id: p.id, card: p.card, cardAt: p.cardAt }; });
+    Object.keys(DB.mycard || {}).forEach(function (nm) { ['f', 'b'].forEach(function (s) { var t = (DB.mycard[nm] || {})[s]; L.push({ id: 'me_' + nm + '_' + s, card: !!t, cardAt: t }); }); });
+    return L.reduce(function (pr, p) { return pr.then(function () { var v = String(p.cardAt || p.card || '');
       if (p.card && up[p.id] !== v) return H.cardGet(p.id).then(function (d) { if (d) return B.upload('c/' + p.id + '.jpg', d2b(d), { upsert: true, contentType: 'image/jpeg' }).then(function (r) { if (!r.error) { up[p.id] = v; wr(K_CUP, up); } });
           return B.download('c/' + p.id + '.jpg').then(function (r) { if (r.data) return b2d(r.data).then(function (u) { up[p.id] = v; wr(K_CUP, up); return H.cardPut(p.id, u); }); }); });
       if (!p.card && up[p.id]) { delete up[p.id]; wr(K_CUP, up); return B.remove(['c/' + p.id + '.jpg']); } }).catch(function () {}); }, Promise.resolve()); }
