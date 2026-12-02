@@ -144,6 +144,8 @@
     ['kind', 'time', 'date', 'custId', 'title'].forEach(function (k) { f.elements[k].value = editing[k] || ''; }); f.elements.done.value = editing.done ? '1' : '';
     $('ft').textContent = '일정 고치기'; $('newE').hidden = $('delE').hidden = false; f.elements.title.focus(); });
   f.addEventListener('submit', function (e) { e.preventDefault(); var o = editing || {};
+    var tv = String(f.elements.title.value || '');
+    if (!editing && tv.length > 50 && /고객명|연락처|■|01[016789][-\s]?\d{3,4}[-\s]?\d{4}/.test(tv) && confirm('작업 전달 문자처럼 보입니다.\n「문자 붙여넣고 등록」에서 고객·작업 지시서·시공 일정으로 나눠 정리할까요?\n(취소를 누르면 이 일정 한 줄로 그냥 저장)')) { try { sessionStorage.setItem('deco-paste', tv.replace(/\s{2,}/g, '\n').replace(/ (■|※|- )/g, '\n$1')); sessionStorage.setItem('deco-paste-go', '1'); } catch (x) {} location.href = 'paste.html'; return; }
     ['kind', 'time', 'date', 'custId', 'title'].forEach(function (k) { o[k] = f.elements[k].value.trim(); }); o.done = !!f.elements.done.value;
     var r = DECO.saveEvent(o); $('msg').className = 'msg' + (r ? '' : ' bad'); $('msg').textContent = r ? '저장했습니다.' : '저장하지 못했습니다.';
     if (r) { sel = r.date; view = new Date(sel + 'T00:00'); resetForm(); draw(); } });

@@ -57,7 +57,7 @@
       var d = o.workDate ? new Date(o.workDate + 'T00:00') : null;
       return '<a class="o' + (o.workDate === today ? ' today' : '') + '" href="order.html?id=' + encodeURIComponent(o.id) + '"><div class="d">' +
         (d ? '<small>' + d.getFullYear() + '. ' + (d.getMonth() + 1) + '.</small><b>' + d.getDate() + '일</b><small>' + '일월화수목금토'[d.getDay()] + '요일' + (o.workDate === today ? ' · 오늘' : '') + '</small>' : '<small>날짜 없음</small>') +
-        '</div><div><h3>' + E(o.name || '이름 없음') + ' 님 · ' + E(o.workTime || '') + (PC[o.id] ? ' <small style="font-size:14px;color:#B5541C">📸 완료 사진 ' + PC[o.id] + '장</small>' : '') + '</h3><div class="m">' + E(o.addr || '') + '</div><div class="m">' + E(o.no) + (o.lead ? ' · 책임 ' + E(o.lead) : '') + (o.crew ? ' · ' + E(o.crew) : '') + '</div></div>' +
+        '</div><div><h3>' + E(o.name || '이름 없음') + ' 님 · ' + E(o.workTime || '') + (PC[o.id] ? ' <small style="font-size:14px;color:#B5541C">📸 완료 사진 ' + PC[o.id] + '장</small>' : '') + '</h3><div class="m">' + E(o.addr || '') + '</div>' + ((o.pkgName || o.work) ? '<div class="m" style="font-weight:600">🔧 ' + E(String(o.pkgName || o.work).split('\n')[0].slice(0, 40)) + '</div>' : '') + '<div class="m">' + E(o.no) + (o.lead ? ' · 책임 ' + E(o.lead) : '') + (o.crew ? ' · ' + E(o.crew) : '') + '</div></div>' +
         '<span class="s ' + E(o.status || '예정') + '">' + E(o.status || '예정') + '</span></a>';
     }).join('');
   }
