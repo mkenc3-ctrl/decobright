@@ -123,6 +123,11 @@
   D.saveExp = function (x) { var all = rd(KX, []); if (!x.id) x.id = 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); x.upd = Date.now(); var next = all.filter(function (y) { return y.id !== x.id; }); next.push(x); return wr(KX, next) ? x : null; };
   D.delExp = function (id) { return wr(KX, rd(KX, []).filter(function (y) { return y.id !== id; })); };
   D.delStock = function (id) { return wr(KK, rd(KK, []).filter(function (x) { return x.id !== id; })); };
+  // ---------- 매출 장부 (손으로 적던 장부를 옮긴 것, 금액은 만 원) ----------
+  var KL = 'deco-ledger';
+  D.ledger = function () { return rd(KL, []).filter(function (x) { return x && x.id && !x._del; }); };
+  D.saveLedger = function (x) { var all = rd(KL, []); if (!x.id) { x.id = 'L' + String(x.ym || '').replace('-', '') + 'n' + Date.now().toString(36); x.no = all.filter(function (y) { return y.ym === x.ym; }).length + 1; } x.upd = Date.now();
+    var next = all.filter(function (y) { return y.id !== x.id; }); next.push(x); return wr(KL, next) ? x : null; };
   var KM = 'deco-memos';
   D.memos = function () { return rd(KM, []).sort(function (a, b) { return (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || b.updated - a.updated; }); };
   D.saveMemo = function (m) { var all = rd(KM, []); if (!m.id) { m.id = 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); m.created = Date.now(); } m.updated = Date.now();
@@ -498,7 +503,7 @@
       D.ntfShow('데코브라이트 · 📸 새 사진 ' + N.length + '장', c ? '손님이 보낸 사진 ' + c + '장 포함' : '작업자가 올린 사진', 'photos.html', 'photo-new'); }).catch(function () {}); };
   try { D.rvMerge(); } catch (e) {}
   // ── 자동 백업: 일주일에 한 번 이 기기 안(IndexedDB)에 자료 사본을 남김 (최근 4개) ──
-  var BKK = ['deco-quotes', 'deco-customers', 'deco-orders', 'deco-events', 'deco-partners', 'deco-memos', 'deco-settings', 'deco-prices', 'deco-stock', 'deco-exp'];
+  var BKK = ['deco-quotes', 'deco-customers', 'deco-orders', 'deco-events', 'deco-partners', 'deco-memos', 'deco-settings', 'deco-prices', 'deco-stock', 'deco-exp', 'deco-ledger'];
   function bkDb() { return new Promise(function (ok, no) { var r = indexedDB.open('deco-bk', 1); r.onupgradeneeded = function () { r.result.createObjectStore('snap', { keyPath: 'at' }); }; r.onsuccess = function () { ok(r.result); }; r.onerror = function () { no(r.error); }; }); }
   D.bkList = function () { return bkDb().then(function (db) { return new Promise(function (ok, no) { var q = db.transaction('snap').objectStore('snap').getAll(); q.onsuccess = function () { ok((q.result || []).sort(function (a, b) { return b.at - a.at; })); }; q.onerror = function () { no(q.error); }; }); }); };
   D.bkNow = function () { var o = { app: 'decobright', ver: 1, at: Date.now(), auto: 1, data: {} }, n = 0; BKK.forEach(function (k) { var v = rd(k, null); if (v != null) { o.data[k] = v; if (Array.isArray(v)) n += v.length; } }); o.n = n; if (!Object.keys(o.data).length) return Promise.resolve(null);
