@@ -209,6 +209,16 @@ document.addEventListener('DOMContentLoaded', function () {
     var b = new Blob(['﻿' + rows.map(function (r) { return r.map(c).join(','); }).join('\r\n')], { type: 'text/csv' }), a = document.createElement('a');
     a.href = URL.createObjectURL(b); a.download = '데코_매출장부_' + (YR === 'all' ? '전체' : YR) + '.csv'; a.click(); });
   draw();
+  // 서버의 장부를 직접 받아 맞춤 (예전 판 앱이 동기화하며 건너뛴 줄까지)
+  var pulled = false;
+  if (window.DECO_SYNC) DECO_SYNC.on(function (st) {
+    if (pulled || !st || !st.client || !st.user) return; pulled = true;
+    st.client.from('records').select('id,data').eq('coll', 'ledger').limit(5000).then(function (r) {
+      if (r.error || !r.data) return; var loc = {}, ch = 0; JSON.parse(localStorage.getItem('deco-ledger') || '[]').forEach(function (x) { if (x && x.id) loc[x.id] = x; });
+      r.data.forEach(function (row) { var d = row.data, o = loc[row.id]; if (d && (!o || (d.upd || 0) > (o.upd || 0))) { loc[row.id] = d; ch++; } });
+      if (ch) { localStorage.setItem('deco-ledger', JSON.stringify(Object.keys(loc).map(function (k) { return loc[k]; }))); draw(); }
+    });
+  });
 });
 </script>
 </body>
