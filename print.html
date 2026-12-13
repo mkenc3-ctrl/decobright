@@ -26,7 +26,8 @@ th{background:#f1eee7;font-weight:500;white-space:nowrap}
 .items th{text-align:center}
 .items td.n{text-align:right;white-space:nowrap}
 .items td.c{text-align:center}
-.items .grp td{background:#faf8f3;font-weight:700}
+.items .sec td{background:#f3f5f9;font-weight:700}
+.items tr,.memo{break-inside:avoid}
 .tot td{font-weight:700}
 .tot.g td{font-size:15px;background:#f1eee7}
 .memo{margin-top:10px;border:1px solid #555;padding:7px 9px;min-height:44px;white-space:pre-wrap}
@@ -71,7 +72,7 @@ th{background:#f1eee7;font-weight:500;white-space:nowrap}
   var c = q.cust || {}, t = q.totals || {}, rows = '', no = 0, color = { 2700: '전구색', 4000: '주백색', 6500: '주광색' }[q.kelvin] || '';
   var valid = new Date(q.updated + s.validDays * 864e5);
   if (q.pkg && q.pkg !== 'none') rows += '<tr><td class="c">' + (++no) + '</td><td><b>' + E(q.pkgName) + '</b><br><small>' + E(q.pkgDesc) + '</small></td><td class="c">식</td><td class="c">1</td><td class="n">' + W(q.pkgPrice) + '</td><td class="n">' + W(q.pkgPrice) + '</td></tr>';
-  var gp = ''; (q.items || []).forEach(function (i) { if ((i.grp || '') !== gp) { gp = i.grp || ''; if (gp) rows += '<tr class="grp"><td colspan="6">' + E(gp) + '</td></tr>'; } rows += '<tr><td class="c">' + (++no) + '</td><td>' + E(i.name) + (i.opt ? ' (' + E(i.opt) + ')' : '') + '</td><td class="c">' + E(i.unit === '직접 입력' ? '식' : String(i.unit).split(' ')[0]) + '</td><td class="c">' + i.qty + '</td><td class="n">' + W(i.price) + '</td><td class="n">' + W(i.qty * i.price) + '</td></tr>'; });
+  var gp = ''; (q.items || []).forEach(function (i) { if ((i.grp || '') !== gp) { gp = i.grp || ''; if (gp) rows += '<tr class="sec"><td colspan="5">' + E(gp) + '</td><td class="n">' + W(q.items.reduce(function (a, x) { return a + (x.grp === gp ? x.qty * x.price : 0); }, 0)) + '</td></tr>'; } rows += '<tr><td class="c">' + (++no) + '</td><td>' + E(i.name) + (i.opt ? ' (' + E(i.opt) + ')' : '') + '</td><td class="c">' + E(i.unit === '직접 입력' ? '식' : String(i.unit).split(' ')[0]) + '</td><td class="c">' + i.qty + '</td><td class="n">' + W(i.price) + '</td><td class="n">' + W(i.qty * i.price) + '</td></tr>'; });
   (q.etc || []).forEach(function (r) { rows += '<tr><td class="c">' + (++no) + '</td><td>' + E(r.label || '기타') + '</td><td class="c">식</td><td class="c">1</td><td class="n">' + W(r.amount) + '</td><td class="n">' + W(r.amount) + '</td></tr>'; });
   if (!rows) rows = '<tr><td colspan="6" class="c">항목이 없습니다</td></tr>';
   sh.innerHTML =
