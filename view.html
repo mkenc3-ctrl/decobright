@@ -123,7 +123,7 @@ h2{font-size:17px;background:var(--pri);color:#fff;padding:8px 12px;border-radiu
     if (Q.memo) sec('비고', [[Q.memo, '']]);
     $('secs').innerHTML = H;
     $('tot').innerHTML = '<div class="row"><span>공급가액</span><b>' + won((t.supply || 0) + (t.dc || 0)) + '</b></div>' + (t.dc ? '<div class="row"><span>할인</span><b>-' + won(t.dc) + '</b></div>' : '') +
-      '<div class="row"><span>부가세 (10%)</span><b>' + won(t.vat) + '</b></div><div class="row big"><span>합계 (부가세 포함)</span><b>' + won(t.total) + '</b></div>';
+      (t.sep ? '' : '<div class="row"><span>부가세 (10%)</span><b>' + won(t.vat) + '</b></div>') + '<div class="row big"><span>합계 (부가세 ' + (t.sep ? '별도' : '포함') + ')</span><b>' + won(t.total) + '</b></div>';
     var img = (Q.layout && Q.layout.img) || Q.img; if (img) { $('pic').hidden = false; $('picI').src = img; }
     $('note').innerHTML = '※ 실측 후 최종 금액이 확정됩니다.' + (S.bank ? '<br>입금 계좌 : ' + esc(S.bank) : '') + '<br>' + esc(co) + (S.phone ? ' · 📞 ' + esc(S.phone) : '');
     var tel = String(S.phone || '').replace(/[^\d+]/g, ''); if (tel) $('tel').href = 'tel:' + tel; else $('tel').style.display = 'none';
@@ -132,8 +132,8 @@ h2{font-size:17px;background:var(--pri);color:#fff;padding:8px 12px;border-radiu
   var LN = [];
   function drops() { return [].filter.call(document.querySelectorAll('[data-k]'), function (i) { return !i.checked; }).map(function (i) { return LN[+i.dataset.k]; }); }
   function want() { var t = Q.totals || {}, R = drops(), w = $('want'); [].forEach.call(document.querySelectorAll('[data-r]'), function (r) { var i = r.querySelector('[data-k]'); r.classList.toggle('off', !!(i && !i.checked)); });
-    if (!R.length) { w.hidden = true; return null; } var base = (t.supply || 0) + (t.dc || 0), cut = R.reduce(function (s, x) { return s + x.a; }, 0), nb = Math.max(0, base - cut), dc = base ? Math.round((t.dc || 0) * nb / base) : 0, sup = nb - dc, tot = sup + Math.round(sup * 0.1);
-    w.hidden = false; w.innerHTML = '빼신 항목: ' + R.map(function (x) { return esc(x.n); }).join(', ') + '<br>바뀐 예상 합계 (부가세 포함) <b style="color:var(--acc);font-size:22px">' + won(tot) + '</b><br><small style="font-weight:400">※ 대략 계산한 금액입니다. 아래 단추로 보내 주시면 맞춰서 다시 견적 드립니다.</small>'; return tot; }
+    if (!R.length) { w.hidden = true; return null; } var base = (t.supply || 0) + (t.dc || 0), cut = R.reduce(function (s, x) { return s + x.a; }, 0), nb = Math.max(0, base - cut), dc = base ? Math.round((t.dc || 0) * nb / base) : 0, sup = nb - dc, tot = t.sep ? sup : sup + Math.round(sup * 0.1);
+    w.hidden = false; w.innerHTML = '빼신 항목: ' + R.map(function (x) { return esc(x.n); }).join(', ') + '<br>바뀐 예상 합계 (부가세 ' + (t.sep ? '별도' : '포함') + ') <b style="color:var(--acc);font-size:22px">' + won(tot) + '</b><br><small style="font-weight:400">※ 대략 계산한 금액입니다. 아래 단추로 보내 주시면 맞춰서 다시 견적 드립니다.</small>'; return tot; }
   document.addEventListener('change', function (e) { if (e.target.matches && e.target.matches('[data-k]')) want(); });
   // 실측 희망일: 내일부터 2주
   function mdFill() { var o = '<option value="">날짜</option>', d = new Date(); for (var i = 1; i <= 14; i++) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate() + i), t = (x.getMonth() + 1) + '/' + x.getDate() + ' (' + '일월화수목금토'[x.getDay()] + ')'; o += '<option>' + t + '</option>'; } $('mdD').innerHTML = o; }

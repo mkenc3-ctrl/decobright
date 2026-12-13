@@ -69,7 +69,7 @@ ol.cl li{margin:3px 0}
       '<table><tr><th>공사명</th><td>간접조명 · 실링팬 시공 공사 (견적 ' + E(q.no) + ')</td></tr><tr><th>공사 장소</th><td>' + E(c.addr || '') + '</td></tr>' +
       '<tr><th>공사 기간</th><td>' + d($('d1').value) + ' ~ ' + d($('d2').value) + '</td></tr>' +
       '<tr><th>공사 내용</th><td>' + items() + '</td></tr>' +
-      '<tr><th>계약 금액</th><td><b>' + W(t.total) + '</b> (공급가액 ' + W(t.supply) + ' · 부가세 ' + W(t.vat) + ')</td></tr>' +
+      '<tr><th>계약 금액</th><td><b>' + W(t.total) + '</b> ' + (t.sep ? '(부가세 별도)' : '(공급가액 ' + W(t.supply) + ' · 부가세 ' + W(t.vat) + ')') + '</td></tr>' +
       '<tr><th>대금 지급</th><td>계약금 ' + W(dep) + ' (계약 시) · 잔금 ' + W(rest) + ' (시공 완료 후)' + (s.bank ? '<br>입금 계좌: ' + E(s.bank) : '') + '</td></tr></table>' +
       '<ol class="cl"><li>시공자는 견적서와 이 계약서의 내용대로 성실히 시공합니다.</li>' +
       '<li>' + E(s.terms) + '</li>' +

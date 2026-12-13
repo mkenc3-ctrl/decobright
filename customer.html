@@ -119,7 +119,7 @@ h2.s small{font-weight:400;font-size:14px;color:var(--muted)}
     DECO.docImg({ title: '견적 비교표', date: DECO.date(Date.now()), to: (c.name ? c.name + ' 님' : ''),
       info: Q.map(function (q, i) { return [tag[i], (q.pkgName || '맞춤 견적') + ' · ' + W((q.totals && q.totals.total) || 0) + ((q.totals && q.totals.total) === low ? ' (가장 저렴)' : '')]; }),
       secs: Q.map(function (q, i) { var it = []; if (q.pkgName) it.push([q.pkgName, W(q.pkgPrice || 0)]); (q.items || []).forEach(function (x) { if (+x.qty > 0) it.push([x.name, x.qty + (x.unit || '개')]); });
-        it.push(['합계 (부가세 포함)', W((q.totals && q.totals.total) || 0)]); return [tag[i] + (q.no ? ' · 견적 ' + q.no : ''), it.slice(0, 10)]; }),
+        it.push([q.totals && q.totals.sep ? '합계 (부가세 별도)' : '합계 (부가세 포함)', W((q.totals && q.totals.total) || 0)]); return [tag[i] + (q.no ? ' · 견적 ' + q.no : ''), it.slice(0, 10)]; }),
       notes: ['궁금하신 점은 편하게 전화 주세요. 고르신 안으로 일정을 잡아 드립니다.'] })
       .then(function (bl) { return DECO.shareImg(bl, '견적비교_' + (c.name || '') + '.jpg', '[' + DECO.settings().company + '] ' + (c.name || '') + ' 님 견적 비교표입니다.'); })
       .then(function (m) { var e = $('msg'); e.className = 'msg'; e.textContent = m; }, function (x) { var e = $('msg'); e.className = 'msg bad'; e.textContent = '그림을 만들지 못했습니다: ' + (x && x.message || x); })

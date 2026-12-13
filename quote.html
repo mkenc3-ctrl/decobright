@@ -370,6 +370,7 @@ input[type=range]{flex:1;accent-color:#e9a23b}
         <div><span>기타 합계</span><span id="sumEtc">0원</span></div>
         <div><span>할인 (빼는 금액)</span><span><input id="discount" class="fld" type="number" min="0" step="10000" placeholder="0" style="width:130px;text-align:right;padding:4px 8px" aria-label="할인 금액"></span></div>
         <div><span>공급가액 합계</span><span id="sumSupply">0원</span></div>
+        <div><span><label style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox" id="vatSep" style="width:20px;height:20px">부가세 미포함으로 견적 (별도 표시)</label></span></div>
         <div><span>부가세(10%)</span><span id="sumVat">0원</span></div>
         <div class="tot"><span>합계금액</span><span id="sumTotal">0원</span></div>
         <div id="simQ" style="font-size:14px;color:var(--muted);text-align:right" hidden></div>
@@ -929,17 +930,18 @@ input[type=range]{flex:1;accent-color:#e9a23b}
     $("rqCard").addEventListener("dragover",e=>e.preventDefault());
     $("rqCard").addEventListener("drop",e=>{ const f=[...(e.dataTransfer.files||[])].find(f=>/^image\//.test(f.type)); if(f){ e.preventDefault(); readImg(f); } });
   })();
-  $("resetQ").addEventListener("click",()=>{ QI=QI0.map(x=>({...x,qty:0,opt:""})); etcRows=[]; pkg="p3"; ["custName","custPhone","custAddr","custStaff","memoInput","discount","visD","visT","wishD"].forEach(id=>$(id).value=""); $("qStatus").value="상담"; renderPanel(); render(); curId=null; curCust=""; history.replaceState(null,"","quote.html"); $("qno").textContent=""; toast("견적을 초기화했습니다. 저장하면 새 견적으로 저장됩니다."); });
+  $("resetQ").addEventListener("click",()=>{ QI=QI0.map(x=>({...x,qty:0,opt:""})); etcRows=[]; pkg="p3"; ["custName","custPhone","custAddr","custStaff","memoInput","discount","visD","visT","wishD"].forEach(id=>$(id).value=""); $("vatSep").checked=false; $("qStatus").value="상담"; renderPanel(); render(); curId=null; curCust=""; history.replaceState(null,"","quote.html"); $("qno").textContent=""; toast("견적을 초기화했습니다. 저장하면 새 견적으로 저장됩니다."); });
   $("syncQty").addEventListener("click",()=>{ const f=P().f, cnt=k=>items.filter(i=>i.type===k).length, set=(id,n)=>{ QI.find(x=>x.id===id).qty=Math.max(0,n); };
     if (!items.length){ toast("사진에 붙인 조명이 없습니다. 위에서 조명을 먼저 붙여 주세요.",true); return; }
     const fans=cnt("fan")-(f.fan?1:0); set("i1", cnt("down")+cnt("wall")-(f.inN+f.tvN)); set("i3", cnt("curtain")-(f.curtain?1:0));
     set("i6",fans); set("i7",fans); set("i8",fans); const lm=lineMeters(); if (lm) set("i15", Math.max(1,Math.ceil(lm-0.05))); if (items.some(i=>i.type==="cove"&&i.lines>1) && f.cove<2) set("i4",1);
     renderItems(); totals(); toast("패키지에 포함된 수를 빼고 추가 수량을 넣었습니다."); });
-  function totals(){ const p=P(), pa=p.price, ia=QI.reduce((s,i)=>s+i.qty*i.price,0), ea=etcRows.reduce((s,r)=>s+(r.amount||0),0), dc=Math.max(0,parseInt($("discount").value)||0), supply=Math.max(0,pa+ia+ea-dc), vat=Math.round(supply*.1);
-    $("sumPkg").textContent=won(pa); $("sumItems").textContent=won(ia); $("sumEtc").textContent=won(ea); $("sumSupply").textContent=won(supply); $("sumVat").textContent=won(vat); $("sumTotal").textContent=won(supply+vat);
+  function totals(){ const p=P(), pa=p.price, ia=QI.reduce((s,i)=>s+i.qty*i.price,0), ea=etcRows.reduce((s,r)=>s+(r.amount||0),0), dc=Math.max(0,parseInt($("discount").value)||0), supply=Math.max(0,pa+ia+ea-dc), vat0=Math.round(supply*.1), sep=$("vatSep").checked, vat=sep?0:vat0;
+    $("sumPkg").textContent=won(pa); $("sumItems").textContent=won(ia); $("sumEtc").textContent=won(ea); $("sumSupply").textContent=won(supply); $("sumVat").textContent=sep?"별도":won(vat); $("sumTotal").textContent=won(supply+vat);
     try{ const L=DECO.list().filter(q=>q.pkg===p.id && q.id!==curId && q.totals && q.totals.total), C=L.filter(q=>["계약","시공","완료"].includes(q.status)), av=a=>Math.round(a.reduce((s,q)=>s+q.totals.total,0)/a.length/10000)*10000, el=$("simQ");
       if(el){ el.hidden=!L.length; if(L.length) el.textContent="참고: 같은 패키지 지난 견적 "+L.length+"건 평균 "+won(av(L))+(C.length?" · 계약된 "+C.length+"건 평균 "+won(av(C)):""); } }catch(e){}
-    return {pa,ia,ea,dc,supply,vat,total:supply+vat}; }
+    return {pa,ia,ea,dc,supply,vat,total:supply+vat,...(sep?{sep:1,vat0}:{})}; }
+  $("vatSep").addEventListener("change",totals);
   $("discount").addEventListener("input",totals);
 
   // ---------- backgrounds & controls ----------
@@ -986,7 +988,7 @@ input[type=range]{flex:1;accent-color:#e9a23b}
     if (v("memoInput")) out.push("■ 비고", v("memoInput"));
     const color={2700:"전구색",4000:"주백색",6500:"주광색"}[kelvin]; out.push("", `조명 색 ${color}`);
     if (t.dc) out.push(`할인 -${won(t.dc)}`);
-    out.push(`공급가액 ${won(t.supply)} / 부가세 ${won(t.vat)}`, `합계금액 ${won(t.total)}`, "※ 실측 후 확정 · 문의 "+$("phone").textContent.trim());
+    out.push(...(t.sep?[]:[`공급가액 ${won(t.supply)} / 부가세 ${won(t.vat)}`]), `합계금액 ${won(t.total)}${t.sep?" (부가세 별도)":""}`, "※ 실측 후 확정 · 문의 "+$("phone").textContent.trim());
     return out; }
   $("copyQuote").addEventListener("click",()=>copy(qText().join("\n")));
   // 카톡에 붙여넣기 좋은 견적
@@ -997,7 +999,7 @@ input[type=range]{flex:1;accent-color:#e9a23b}
     return DECO.kfmt({ icon:"📋", title:"견적서",
       info:[["👤","고객",nm?nm+" 님":""],["📍","현장",v("custAddr")],["📅","견적일",DECO.date(Date.now())],["🔖","견적번호",qn],["🧑‍🔧","담당",v("custStaff")]],
       secs:[["패키지",[p.id==="none"?"":p.name+"  "+won(p.price)]],["추가 항목",items],["기타",etc],["조명 색",[color]],["비고",[v("memoInput")]]],
-      total:["공급가액 : "+won(t.supply+(t.dc||0)), t.dc?"할인 : -"+won(t.dc):"", "부가세 : "+won(t.vat), "💰 합계 : "+won(t.total)+" (부가세 포함)"],
+      total:["공급가액 : "+won(t.supply+(t.dc||0)), t.dc?"할인 : -"+won(t.dc):"", t.sep?"":"부가세 : "+won(t.vat), "💰 합계 : "+won(t.total)+(t.sep?" (부가세 별도)":" (부가세 포함)")],
       foot:["※ 실측 후 최종 금액이 확정됩니다.", curId&&DECO.viewLink(DECO.getQuote(curId))?"📄 견적서 자세히 보기 · 진행 여부 알려 주기\n"+DECO.viewLink(DECO.getQuote(curId)):"", "궁금하신 점은 편하게 연락 주세요."] }); }
   // 견적서를 그림 한 장으로 → 카톡에 사진으로 보내기
   $("imgQuote").addEventListener("click",async ()=>{ const b=$("imgQuote"); if(b.disabled) return; doSave(); b.disabled=true; const old=b.textContent; b.textContent="그림 만드는 중…";
@@ -1008,7 +1010,7 @@ input[type=range]{flex:1;accent-color:#e9a23b}
         secs:[["패키지",[p.id==="none"?null:[p.name+(p.desc?"\n"+p.desc:""),won(p.price)]]],
           ["추가 항목",QI.filter(i=>i.qty>0).map(i=>[i.name+(i.opt?" ("+i.opt+")":"")+"  "+won(i.price)+" × "+i.qty,won(i.qty*i.price)])],
           ["기타",etcRows.filter(r=>r.label||r.amount).map(r=>[r.label||"기타",won(r.amount||0)])],["비고",v("memoInput")?[[v("memoInput"),""]]:[]]],
-        totals:[["공급가액",won(t.supply+(t.dc||0))],t.dc?["할인","-"+won(t.dc)]:null,["부가세 (10%)",won(t.vat)],["합계 (부가세 포함)",won(t.total),1]],
+        totals:[["공급가액",won(t.supply+(t.dc||0))],t.dc?["할인","-"+won(t.dc)]:null,t.sep?null:["부가세 (10%)",won(t.vat)],[t.sep?"합계 (부가세 별도)":"합계 (부가세 포함)",won(t.total),1]],
         pic: items.length ? thumb() : "", picCap:"조명 배치 예상 모습",
         notes:["※ 실측 후 최종 금액이 확정됩니다.", s.bank?"입금 계좌 : "+s.bank:"", s.slogan||""] });
       const m=await DECO.shareImg(blob,"견적서_"+(nm||"고객")+"_"+DECO.today().replace(/-/g,"")+".jpg", "["+s.company+"] "+(nm?nm+" 님, ":"")+"견적서 보내드립니다. 문의 "+(s.phone||"")+(DECO.viewLink(DECO.getQuote(curId))?"\n📄 견적서 보기·진행 알려 주기: "+DECO.viewLink(DECO.getQuote(curId)):"")); toast(m);
@@ -1096,9 +1098,9 @@ input[type=range]{flex:1;accent-color:#e9a23b}
       items:QI.filter(i=>i.qty>0).map(i=>({id:i.id,name:i.name,unit:i.unit,price:i.price,qty:i.qty,opt:i.opt,...(i.grp?{grp:i.grp}:{})})),
       etc:etcRows.filter(r=>r.label||r.amount).map(r=>({label:r.label,amount:r.amount||0})),
       visit:{d:v("visD"),t:v("visT")}, wish:v("wishD"),
-      kelvin, layout: items.length ? {img:layoutImg(), list:layoutList()} : null, discount:Math.max(0,parseInt($("discount").value)||0), status:$("qStatus").value, totals:totals() }; }
+      ...($("vatSep").checked?{vatMode:"separate"}:{}), kelvin, layout: items.length ? {img:layoutImg(), list:layoutList()} : null, discount:Math.max(0,parseInt($("discount").value)||0), status:$("qStatus").value, totals:totals() }; }
   function restore(q){
-    $("custName").value=q.cust?.name||""; $("custPhone").value=q.cust?.phone||""; $("custAddr").value=q.cust?.addr||""; $("custStaff").value=q.cust?.staff||""; $("visD").value=q.visit?.d||""; $("visT").value=q.visit?.t||""; $("wishD").value=q.wish||(q.sign&&q.sign.d1)||""; $("memoInput").value=q.memo||""; $("discount").value=q.discount||""; $("qStatus").value=q.status||"상담";
+    $("custName").value=q.cust?.name||""; $("custPhone").value=q.cust?.phone||""; $("custAddr").value=q.cust?.addr||""; $("custStaff").value=q.cust?.staff||""; $("visD").value=q.visit?.d||""; $("visT").value=q.visit?.t||""; $("wishD").value=q.wish||(q.sign&&q.sign.d1)||""; $("memoInput").value=q.memo||""; $("discount").value=q.discount||""; $("vatSep").checked=!!(q.totals&&q.totals.sep); $("qStatus").value=q.status||"상담";
     if (PKGS.some(p=>p.id===q.pkg)) pkg=q.pkg;
     QI=QI0.map(x=>{ const s=(q.items||[]).find(i=>i.id===x.id); return {...x, qty:s?s.qty:0, opt:s?s.opt||"":"", price:(s&&x.editable)?s.price:x.price}; });
     (q.items||[]).filter(i=>i && !QI0.some(x=>x.id===i.id)).reverse().forEach(i=>QI.unshift({ id:i.id, name:i.name||"직접 입력 항목", unit:i.unit||"직접 입력", grp:i.grp||"", price:+i.price||0, qty:+i.qty||0, opt:i.opt||"", editable:true, custom:true }));

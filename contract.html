@@ -51,8 +51,8 @@
   if (!q) { $('out').value = '견적을 찾을 수 없습니다. 견적 목록에서 「계약 안내 문자」를 눌러 주세요.'; return; }
   $('toQ').href = 'quote.html?id=' + encodeURIComponent(q.id);
   $('dep').value = q.deposit != null ? q.deposit : s.deposit; $('vat').value = q.vatMode || s.vat;
-  function amt() { var t = q.totals || {}, vatIn = $('vat').value === 'include', total = vatIn ? t.total : t.supply, dep = Math.max(0, parseInt($('dep').value, 10) || 0);
-    return { total: total, dep: Math.min(dep, total), rest: total - Math.min(dep, total), vatIn: vatIn, vat: t.vat, dc: t.dc || 0 }; }
+  function amt() { var t = q.totals || {}, vatIn = $('vat').value === 'include', total = vatIn ? t.total + (t.sep ? t.vat0 || 0 : 0) : t.supply, dep = Math.max(0, parseInt($('dep').value, 10) || 0);
+    return { total: total, dep: Math.min(dep, total), rest: total - Math.min(dep, total), vatIn: vatIn, vat: t.sep ? t.vat0 : t.vat, dc: t.dc || 0 }; }
   function make() { var a = amt(), c = q.cust || {}, L = [], hello = s.slogan + ' ' + s.company + '입니다.';
     L.push(hello, '');
     if ($('addr').value && c.addr) L.push(c.addr);
