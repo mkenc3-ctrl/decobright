@@ -780,8 +780,8 @@ input[type=range]{flex:1;accent-color:#e9a23b}
       row.innerHTML=`<input type="checkbox" class="chk2" aria-label=""><div class="nm"><b></b><small></small></div><div class="amt"></div><div class="up"></div>
         <div class="qty"><button type="button" class="mi" aria-label="줄이기">−</button><input type="number" min="0" inputmode="numeric" aria-label="수량"><button type="button" class="pl" aria-label="늘리기">+</button></div>`;
       if (it.custom){ row.classList.add("cu"); }
-      row.querySelector("b").textContent=it.name; row.querySelector("small").textContent=it.unit;
-      if (it.custom){ const d=document.createElement("button"); d.type="button"; d.className="cdel"; d.textContent="빼기"; d.setAttribute("aria-label",it.name+" 빼기"); d.addEventListener("click",()=>{ QI=QI.filter(x=>x!==it); renderItems(); totals(); }); row.querySelector("small").append(d); } row.querySelector(".chk2").setAttribute("aria-label",it.name);
+      row.querySelector("b").textContent=it.name; row.querySelector("small").textContent=(it.grp?it.grp+" · ":"")+it.unit;
+      if (it.custom){ const d=document.createElement("button"); d.type="button"; d.className="cdel"; d.textContent="빼기"; d.setAttribute("aria-label",it.name+" 빼기"); d.addEventListener("click",()=>{ QI=QI.filter(x=>x!==it); renderItems(); totals(); }); const nb=document.createElement("button"); nb.type="button"; nb.className="cdel"; nb.textContent="이름 고치기"; nb.addEventListener("click",()=>{ const n=(prompt("견적서에 나올 항목 이름",it.name)||"").trim(); if(n){ it.name=n; renderItems(); } }); row.querySelector("small").append(nb,d); } row.querySelector(".chk2").setAttribute("aria-label",it.name);
       const amt=row.querySelector(".amt"), q=row.querySelector(".qty input"), up=row.querySelector(".up");
       const upd=()=>{ amt.textContent=won(it.qty*it.price); q.value=it.qty; row.classList.toggle("off",it.qty===0); row.querySelector(".chk2").checked=it.qty>0; totals(); };
       if (it.editable){ up.textContent="단가 "; const pi=document.createElement("input"); pi.type="number"; pi.min="0"; pi.step="10000"; pi.value=it.price; pi.setAttribute("aria-label",it.name+" 단가");
@@ -1093,7 +1093,7 @@ input[type=range]{flex:1;accent-color:#e9a23b}
   function snapshot(){ const p=P(), v=id=>$(id).value.trim();
     return { cust:{name:v("custName"),phone:v("custPhone"),addr:v("custAddr"),staff:v("custStaff")}, memo:v("memoInput"),
       pkg:p.id, pkgName:p.name, pkgPrice:p.price, pkgDesc:p.desc,
-      items:QI.filter(i=>i.qty>0).map(i=>({id:i.id,name:i.name,unit:i.unit,price:i.price,qty:i.qty,opt:i.opt})),
+      items:QI.filter(i=>i.qty>0).map(i=>({id:i.id,name:i.name,unit:i.unit,price:i.price,qty:i.qty,opt:i.opt,...(i.grp?{grp:i.grp}:{})})),
       etc:etcRows.filter(r=>r.label||r.amount).map(r=>({label:r.label,amount:r.amount||0})),
       visit:{d:v("visD"),t:v("visT")}, wish:v("wishD"),
       kelvin, layout: items.length ? {img:layoutImg(), list:layoutList()} : null, discount:Math.max(0,parseInt($("discount").value)||0), status:$("qStatus").value, totals:totals() }; }
@@ -1101,7 +1101,7 @@ input[type=range]{flex:1;accent-color:#e9a23b}
     $("custName").value=q.cust?.name||""; $("custPhone").value=q.cust?.phone||""; $("custAddr").value=q.cust?.addr||""; $("custStaff").value=q.cust?.staff||""; $("visD").value=q.visit?.d||""; $("visT").value=q.visit?.t||""; $("wishD").value=q.wish||(q.sign&&q.sign.d1)||""; $("memoInput").value=q.memo||""; $("discount").value=q.discount||""; $("qStatus").value=q.status||"상담";
     if (PKGS.some(p=>p.id===q.pkg)) pkg=q.pkg;
     QI=QI0.map(x=>{ const s=(q.items||[]).find(i=>i.id===x.id); return {...x, qty:s?s.qty:0, opt:s?s.opt||"":"", price:(s&&x.editable)?s.price:x.price}; });
-    (q.items||[]).filter(i=>i && !QI0.some(x=>x.id===i.id)).reverse().forEach(i=>QI.unshift({ id:i.id, name:i.name||"직접 입력 항목", unit:"직접 입력", price:+i.price||0, qty:+i.qty||0, opt:i.opt||"", editable:true, custom:true }));
+    (q.items||[]).filter(i=>i && !QI0.some(x=>x.id===i.id)).reverse().forEach(i=>QI.unshift({ id:i.id, name:i.name||"직접 입력 항목", unit:i.unit||"직접 입력", grp:i.grp||"", price:+i.price||0, qty:+i.qty||0, opt:i.opt||"", editable:true, custom:true }));
     etcRows=(q.etc||[]).map(r=>({id:etcId++,label:r.label,amount:r.amount}));
     if (q.kelvin){ kelvin=q.kelvin; $("segK").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(Number(b.dataset.k)===kelvin))); }
     renderPanel(); render(); }
