@@ -20,6 +20,8 @@
   function toMap(k, v) { if (OBJ[k]) return v && typeof v === 'object' ? { main: v } : {}; var m = {}; (Array.isArray(v) ? v : []).forEach(function (x) { if (x && x.id != null) m[String(x.id)] = x; }); return m; }
 
   var S = { client: null, user: null, member: null, state: '로그인 전', err: '', busy: false, lastOk: 0, pulled: 0 };
+  // 서버에 아예 닿지 않을 때: 쉬운 말로 (자료는 기기에 남아 있고 다음에 저절로 맞춰짐)
+  S.down = function (e) { return /fetch|network|load failed/i.test(String(e && e.message || e)) ? (navigator.onLine === false ? '인터넷이 끊겨 있습니다.' : '서버가 멈춰 있습니다.') + ' 자료는 이 기기에 저장되고, 다시 이어지면 저절로 맞춰집니다.' : ''; };
   var listeners = [];
   function emit() { listeners.forEach(function (f) { try { f(S); } catch (e) {} }); paint(); }
 
@@ -39,7 +41,7 @@
     var rows = keys.slice(0, 40).map(function (x) { return { coll: q[x].c, id: q[x].id, data: q[x].data }; }), sent = {};
     keys.slice(0, 40).forEach(function (x) { sent[x] = q[x].v; });
     return S.client.from('records').upsert(rows, { onConflict: 'coll,id' }).then(function (r) {
-      if (r.error) { S.err = '서버에 보내지 못했습니다: ' + r.error.message; emit(); return; }
+      if (r.error) { S.err = S.down(r.error) || '서버에 보내지 못했습니다: ' + r.error.message; emit(); return; }
       var q2 = rd(QK, {}); Object.keys(sent).forEach(function (x) { if (q2[x] && q2[x].v === sent[x]) delete q2[x]; }); wr(QK, q2);
       S.err = ''; S.lastOk = Date.now(); emit(); if (Object.keys(q2).length) return flush();
     });
@@ -51,7 +53,7 @@
     var last = rd(LAST, '1970-01-01T00:00:00Z'), got = 0;
     function page(from) {
       return S.client.from('records').select('coll,id,data,updated_at').gt('updated_at', from).order('updated_at').limit(500).then(function (r) {
-        if (r.error) { S.err = '서버에서 받지 못했습니다: ' + r.error.message; emit(); return got; }
+        if (r.error) { S.err = S.down(r.error) || '서버에서 받지 못했습니다: ' + r.error.message; emit(); return got; } S.err = '';
         var rows = r.data || []; if (!rows.length) return got;
         var q = rd(QK, {}), snap = rd(SNAP, {}), cache = {};
         rows.forEach(function (row) {
@@ -156,7 +158,7 @@
     else if (S.member === false) t = '⚠ ' + S.user.email + ' 은(는) 팀원 명단에 없습니다 ›';
     else if (S.err) t = '⚠ ' + S.err + ' ›';
     else { var q = Object.keys(rd(QK, {})).length; t = '☁ 같이 쓰는 중' + (S.user.id === 'open' ? '' : ' · ' + S.user.email) + (S.busy ? ' · 맞추는 중…' : q ? ' · 보낼 것 ' + q + '건' : S.photoLeft ? ' · 사진 보내는 중 ' + S.photoLeft + '장' : ' · 모두 맞춤'); }
-    el.innerHTML = t; el.classList.toggle('on', !!(S.user && S.member && !S.err));
+    el.innerHTML = t; el.hidden = !(S.err || S.member === false || (S.client && !S.user)); el.classList.toggle('on', !!(S.user && S.member && !S.err));
     var inst = document.querySelector('.inst'); if (inst && S.user && S.member) inst.innerHTML = '※ 견적·고객·지시서·일정·거래처·메모·가격표·회사 정보·현장 사진이 <b>서버에 함께 저장</b>됩니다.';
   }
 
@@ -200,7 +202,7 @@
     logout: function () { return S.client.auth.signOut().then(function () { [SNAP, QK, LAST, PQ, PS].forEach(function (k) { localStorage.removeItem(k); }); }); },
     pending: function () { return Object.keys(rd(QK, {})).length; }
   };
-  var s = document.createElement('script'); s.src = LIB; s.onload = start; s.onerror = function () { S.state = '불러오기 실패'; S.err = '인터넷 연결을 확인해 주세요. 자료는 이 기기에 저장되고 있습니다.'; emit(); };
+  var s = document.createElement('script'); s.src = LIB; s.crossOrigin = 'anonymous'; s.onload = start; s.onerror = function () { S.state = '불러오기 실패'; S.err = '인터넷 연결을 확인해 주세요. 자료는 이 기기에 저장되고 있습니다.'; emit(); };
   document.head.appendChild(s);
   hookPhotos();
   if (document.readyState !== 'loading') paint(); else document.addEventListener('DOMContentLoaded', paint);

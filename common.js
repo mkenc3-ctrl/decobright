@@ -258,9 +258,9 @@
 
   // ── 문서를 그림 한 장으로 (카톡으로 사진처럼 보내기) ──
   // D.docImg({ title, no, date, to, info:[[이름,값]], secs:[[제목, [[왼쪽, 오른쪽], ...]]], totals:[[이름, 값, 굵게]], notes:[...], pic: dataURL }) → Promise<Blob>
-  D.docImg = function (o) { var s = D.settings(), W = 1080, P = 56, F = "'Noto Sans KR', sans-serif";
+  D.docImg = function (o) { var s = D.settings(), W = 1080, P = 56, F = "'Pretendard Variable', 'Noto Sans KR', sans-serif";
     function load(u) { return new Promise(function (ok) { if (!u) return ok(null); var i = new Image(); i.onload = function () { ok(i); }; i.onerror = function () { ok(null); }; i.src = u; }); }
-    var ready = document.fonts && document.fonts.load ? Promise.all([document.fonts.load('800 40px "Noto Sans KR"'), document.fonts.load('500 26px "Noto Sans KR"')]).catch(function () {}) : Promise.resolve();
+    var ready = document.fonts && document.fonts.load ? Promise.all([document.fonts.load('800 40px "Pretendard Variable", "Noto Sans KR"'), document.fonts.load('500 26px "Pretendard Variable", "Noto Sans KR"')]).catch(function () {}) : Promise.resolve();
     return Promise.all([load(o.pic), ready, load(o.stamp && /^data:image\//.test(s.stamp || '') ? s.stamp : '')]).then(function (r) { var pic = r[0], stp = r[2];
       function wrap(g, t, w) { var out = [], line = ''; String(t).split('').forEach(function (ch) { if (ch === '\n') { out.push(line); line = ''; return; } if (g.measureText(line + ch).width > w && line) { out.push(line); line = ch; } else line += ch; }); out.push(line); return out; }
       // 1차: 높이 계산, 2차: 그리기
@@ -528,6 +528,15 @@
     return (sw && sw.getRegistration ? sw.getRegistration().then(function (r) { return r && r.update(); }) : Promise.resolve()).catch(function () {})
       .then(function () { return window.caches ? caches.keys().then(function (K) { return Promise.all(K.filter(function (k) { return /^deco-/.test(k); }).map(function (k) { return caches.delete(k); })); }) : null; }).catch(function () {})
       .then(function () { location.replace(location.pathname + '?r=' + Date.now() + location.hash); }); };
+
+  // ── 가끔 쓰는 것 접어 두기: 지우지 않고 「펼치기」 안으로 옮김 (주소 끝 #이름 으로 오면 저절로 펼침, 인쇄할 때는 모두 나옴) ──
+  D.fold = function (label, L, cls) { L = L.map(function (x) { return typeof x === 'string' ? document.getElementById(x) : x; }).filter(Boolean); if (!L.length) return null;
+    var d = document.createElement('details'); d.className = 'dfold'; d.innerHTML = '<summary><b></b></summary><div></div>'; d.querySelector('b').textContent = label; var b = d.lastChild; if (cls) b.className = cls;
+    L[0].parentNode.insertBefore(d, L[0]); L.forEach(function (e) { b.appendChild(e); });
+    function op() { var h = decodeURIComponent(location.hash.slice(1)), e = h && document.getElementById(h); if (e && d.contains(e) && !d.open) { d.open = true; setTimeout(function () { e.scrollIntoView({ block: 'start' }); }, 50); } } op(); window.addEventListener('hashchange', op);
+    var was; window.addEventListener('beforeprint', function () { was = d.open; d.open = true; }); window.addEventListener('afterprint', function () { d.open = was; }); return d; };
+  // 제목(h2)부터 다음 제목 전까지 한 묶음으로
+  D.sec = function (h) { var L = [], e = h; while (e && (e === h || !/^H2$/.test(e.tagName))) { L.push(e); e = e.nextElementSibling; } return L; };
 
   // 새 판 자동으로 바꾸기 (swup.js: 열 때·다시 앞으로 올 때 확인, 바뀌면 한 번 다시 불러옴)
   (function () { var x = document.createElement('script'); x.src = 'swup.js'; document.head.appendChild(x); })();

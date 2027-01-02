@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>작업 지시서 · 데코브라이트</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
 <link rel="stylesheet" href="common.css">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg">
@@ -30,7 +29,7 @@ h2.s{font-size:19px;margin:20px 0 8px}
 .tr .ta .btn2{height:40px;font-size:15px;padding:0 12px}
 .sheet{background:#fff;max-width:210mm;margin:18px auto 0;padding:13mm;border:1px solid var(--line);font-size:13.5px;line-height:1.5;color:#111}
 .sheet+.sheet{margin-top:12px}
-.sheet h1{font-family:'Noto Sans KR',sans-serif;font-weight:800;text-align:center;font-size:27px;letter-spacing:.3em;margin:0 0 4px;padding-left:.3em}
+.sheet h1{font-family:'Pretendard Variable', 'Noto Sans KR',sans-serif;font-weight:800;text-align:center;font-size:27px;letter-spacing:.3em;margin:0 0 4px;padding-left:.3em}
 .sheet .no{text-align:center;color:#444;margin-bottom:12px}
 .sheet table{border-collapse:collapse;width:100%;margin-bottom:10px}
 .sheet th,.sheet td{border:1px solid #555;padding:5px 7px;vertical-align:top}
@@ -52,8 +51,8 @@ h2.s{font-size:19px;margin:20px 0 8px}
 .stars{display:flex;gap:4px;margin-bottom:6px}.stars button{font-size:30px;line-height:1;border:0;background:none;cursor:pointer;color:#d8cbb6;padding:2px}.stars button.on{color:#E0952B}
 @media print{.rv,.stars{display:none}}
 </style>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin="anonymous" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600;700&display=swap" crossorigin="anonymous" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="design.css">
 <script src="design.js" defer></script>
 </head>
@@ -110,7 +109,7 @@ h2.s{font-size:19px;margin:20px 0 8px}
         <button class="btn2" type="button" id="iAll" style="background:#FEE500;border-color:#FEE500;color:#191919;font-weight:800">🖼 지시서 그림으로 카톡</button>
         <button class="btn2" type="button" id="kAll" style="background:#FEE500;border-color:#FEE500;color:#191919;font-weight:800">💬 전체 지시 카톡 (단톡방용)</button>
         <button class="btn2" type="button" id="kAS" style="background:#FEE500;border-color:#FEE500;color:#191919;font-weight:800">🔧 1년 무상 점검 안내 카톡</button>
-        <button class="btn2" type="button" id="nbr" style="font-weight:800">🏢 이웃 공사 안내문 (엘리베이터·현관 게시용 그림)</button>
+        <button class="btn2" type="button" id="nbr" style="font-weight:800">🏢 이웃 공사 안내문 (그림)</button>
         <button class="btn2" type="button" id="kPre" style="background:#FEE500;border-color:#FEE500;color:#191919;font-weight:800">🏠 시공 전날 고객 안내 카톡</button>
         <button class="btn2" type="button" id="kST" style="background:#FEE500;border-color:#FEE500;color:#191919;font-weight:800">📋 고객용 진행 현황 링크 카톡</button>
         <button class="btn2" type="button" id="kWar" style="font-weight:800">📄 시공 완료 확인서·보증서 (그림)</button>
@@ -129,6 +128,13 @@ h2.s{font-size:19px;margin:20px 0 8px}
 </div>
 <script src="common.js"></script>
 <script src="sync.js"></script>
+<script>
+// 가끔 쓰는 것은 접어 둠 (내용·단추는 그대로)
+(function () { var H = [].slice.call(document.querySelectorAll('#f > h2.s')), g = function (w) { var h = H.filter(function (x) { return x.textContent.trim().indexOf(w) === 0; })[0]; return h ? DECO.sec(h) : []; };
+  DECO.fold('준비물·현장 점검표', g('출발 전 준비물').concat(g('현장 점검표')));
+  DECO.fold('시공 뒤 평가·고객 후기', g('거래처 작업 평가').concat(g('고객 후기')));
+  DECO.fold('고객 안내·안내문·보증서 더 보기', ['kPre', 'kST', 'kWar', 'kRV', 'thx', 'kASL', 'kAS', 'nbr', 'toSns2', 'del'], 'acts'); })();
+</script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); }, E = DECO.esc, f = $('f'), P = new URLSearchParams(location.search), s = DECO.settings(), TR = DECO.TRADES;
@@ -264,7 +270,7 @@ h2.s{font-size:19px;margin:20px 0 8px}
   f.addEventListener('input', sheet); f.addEventListener('change', sheet);
   f.addEventListener('submit', function (e) { e.preventDefault(); save(); });
   // 처음 화면 「챙길 고객」에서 왔으면 그 버튼으로 바로 이동
-  setTimeout(function () { var h = location.hash.slice(1); if (/^(kAS|kRV)$/.test(h) && $(h)) { $(h).scrollIntoView({ block: 'center' }); $(h).style.outline = '4px solid #E0952B'; } }, 400);
+  setTimeout(function () { var h = location.hash.slice(1); if (/^(kAS|kRV)$/.test(h) && $(h)) { var fo = $(h).closest('details'); if (fo) fo.open = true; $(h).scrollIntoView({ block: 'center' }); $(h).style.outline = '4px solid #E0952B'; } }, 400);
   function save() { if (!f.reportValidity()) return null; save.busy = true; read(); save.busy = false; var r = DECO.saveOrder(o);
     $('msg').className = 'msg' + (r ? '' : ' bad'); $('msg').textContent = r ? '저장했습니다.' : '저장하지 못했습니다.';
     if (r) { o = r; history.replaceState(null, '', 'order.html?id=' + encodeURIComponent(o.id)); $('del').hidden = false; $('sub').textContent = o.no + ' · 고친 뒤 「저장」을 누르세요.'; sheet(); var w = clash(); if (w) { $('msg').className = 'msg bad'; $('msg').textContent = '저장했습니다. ⚠ ' + w; } } return r; }

@@ -7,7 +7,6 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
 <link rel="stylesheet" href="common.css">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#3B2F2A">
@@ -16,16 +15,16 @@
 :root{
   --bg:#F5F7FA; --surface:#ffffff; --ink:#14213D; --muted:#5d6168; --line:#E3E7EE;
   --night:#14213D; --warm:#C9A227; --warm-ink:#7E6410; --warm-soft:#FBF5E2; --ok:#2E6A4E; --bad:#B42318;
-  --f-display:"Noto Sans KR",sans-serif;
-  --f-body:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
-  --f-num:"Noto Sans KR","Malgun Gothic",sans-serif;
+  --f-display:"Pretendard Variable", "Noto Sans KR",sans-serif;
+  --f-body:"Pretendard Variable", "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --f-num:"Pretendard Variable", "Noto Sans KR","Malgun Gothic",sans-serif;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6;word-break:keep-all;
   padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:20px 48px}
 .wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
-.qhero{position:relative;overflow:hidden;border-radius:14px;padding:18px 20px 22px;min-height:230px;background:#2a211d url(img/lights-on.jpg) center 30%/cover;color:#fff}
+.qhero{position:relative;overflow:hidden;border-radius:14px;padding:16px 20px;min-height:0;background:#2a211d url(img/lights-on.jpg) center 30%/cover;color:#fff}
 .qhero::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(25,18,14,.82),rgba(25,18,14,.45) 60%,rgba(25,18,14,.15))}
 .qhero .bgv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%}
 .qhero>*:not(.bgv){position:relative;z-index:2}
@@ -212,8 +211,8 @@ input[type=range]{flex:1;accent-color:#e9a23b}
 .how span{color:var(--muted);font-size:13.5px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin="anonymous" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600;700&display=swap" crossorigin="anonymous" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="design.css">
 <script src="design.js" defer></script>
 </head>
@@ -221,13 +220,13 @@ input[type=range]{flex:1;accent-color:#e9a23b}
 
 <div class="wrap">
   <header class="qhero">
-    <video class="bgv" autoplay muted loop playsinline preload="auto" poster="img/lights-on.jpg" aria-hidden="true"><source src="img/lights-on.mp4" type="video/mp4"></video>
+    <img class="bgv" src="img/lights-on.jpg" alt="" aria-hidden="true">
     <div>
       <div class="topnav"><button type="button" class="back" onclick="DECO.goBack()">← 뒤로</button><a class="home" href="index.html">처음 화면</a></div>
       <div class="brand">데코브라이트 · 하루 천장 시공</div>
-      <h1>사진 한 장으로 천장 견적과 완성 모습 보기</h1>
+      <h1>견적 작성</h1>
     </div>
-    <p class="lead">우리 집 사진을 올리고 위의 실링팬, 다운라이트, 커튼박스 조명, 우물 조명을 하나씩 골라 사진 위에 붙여 보세요. 붙인 조명은 끌어서 옮기고 크기를 바꿀 수 있습니다.</p>
+    <p class="lead" hidden style="display:none">우리 집 사진을 올리고 위의 실링팬, 다운라이트, 커튼박스 조명, 우물 조명을 하나씩 골라 사진 위에 붙여 보세요. 붙인 조명은 끌어서 옮기고 크기를 바꿀 수 있습니다.</p>
   </header>
 
   <div class="grid">
@@ -383,6 +382,10 @@ input[type=range]{flex:1;accent-color:#e9a23b}
       <p class="fine">사진 기준 예상 금액입니다. 실측과 현장 여건(천장 구조, 배선, 실링팬 모델)에 따라 달라질 수 있으며 방문 확인 후 확정됩니다.</p>
       <div class="contact">
         <div class="step">3단계 · 저장·인쇄·보내기</div>
+        <div class="row">
+          <button class="btn btn-warm big" id="saveQuote" type="button">견적 저장</button>
+          <button class="btn btn-line big" id="printQuote" type="button">견적서 인쇄·PDF</button>
+        </div>
         <div>전화 또는 문자로 이 견적을 보내 주세요.</div>
         <div class="phone" id="phone"></div>
         <div class="fine" id="qno"></div>
@@ -397,10 +400,6 @@ input[type=range]{flex:1;accent-color:#e9a23b}
           <button class="btn btn-warm" id="sgCopy" type="button" style="background:#fff;border:2px solid #3B2F2A;color:#3B2F2A">📋 숨고에 붙여넣기 문구</button>
         </div>
         <div class="row">
-          <button class="btn btn-warm big" id="saveQuote" type="button">견적 저장</button>
-          <button class="btn btn-line big" id="printQuote" type="button">견적서 인쇄·PDF</button>
-        </div>
-        <div class="row">
           <button class="btn btn-line big" id="toOrder" type="button">작업 지시서 만들기</button>
           <button class="btn btn-line big" id="toPhotos" type="button">현장 사진 보관함</button>
           <button class="btn btn-warm big" id="toContract" type="button">계약 안내 문자</button>
@@ -410,7 +409,7 @@ input[type=range]{flex:1;accent-color:#e9a23b}
     </aside>
   </div>
 
-  <section class="how" aria-label="진행 순서">
+  <section class="how" aria-label="진행 순서" hidden style="display:none">
     <div><b>1. 사진 올리기</b><span>거실 전체를 찍거나 천장을 아래에서 올려다본 사진을 올려 주세요.</span></div>
     <div><b>2. 견적과 모습 확인</b><span>시공 항목을 고르면 금액과 완성 모습이 바로 바뀝니다. 조명 위치는 직접 옮길 수 있습니다.</span></div>
     <div><b>3. 하루 시공</b><span>방문 확인 후 일정을 잡고, 전기·목공·도배를 하루에 끝냅니다.</span></div>
@@ -419,6 +418,7 @@ input[type=range]{flex:1;accent-color:#e9a23b}
 
 <script src="common.js"></script>
 <script src="sync.js"></script>
+<script>DECO.fold('다른 방법으로 보내기', ['copyPhone', 'copyQuote', 'houseLink', 'calcLink', 'sgCopy', 'toPhotos'], 'row'); (function () { var c = document.querySelector('.contact'); c.insertBefore(c.querySelector('.dfold'), document.getElementById('toast')); })();</script>
 <script src="prices-default.js"></script>
 <script src="real-photos.js"></script>
 <script>
@@ -544,7 +544,7 @@ input[type=range]{flex:1;accent-color:#e9a23b}
   function makePlan34(){
     const w=1600,h=1000,c=document.createElement("canvas"); c.width=w; c.height=h; const g=c.getContext("2d");
     g.fillStyle="#f3efe8"; g.fillRect(0,0,w,h);
-    const F="'Noto Sans KR', sans-serif";
+    const F="'Pretendard Variable', 'Noto Sans KR', sans-serif";
     const room=(x,y,rw,rh,fill)=>{ g.fillStyle=fill; g.fillRect(x,y,rw,rh); };
     // 발코니
     g.fillStyle="#e7ece9"; g.fillRect(80,70,1440,70); g.setLineDash([12,8]); g.strokeStyle="#9aa59f"; g.lineWidth=3; g.strokeRect(80,70,1440,70); g.setLineDash([]);
@@ -1089,8 +1089,8 @@ input[type=range]{flex:1;accent-color:#e9a23b}
       g.restore(); });
     const L=layoutList(), fs=Math.round(m*.026), bw=fs*23, bh=fs*1.5*(L.length+1)+fs*.8, bx=w-bw-fs*.6, by=h-bh-fs*.6;
     g.fillStyle="rgba(255,255,255,.93)"; g.fillRect(bx,by,bw,bh); g.strokeStyle="#3B2F2A"; g.lineWidth=2; g.strokeRect(bx,by,bw,bh);
-    g.fillStyle="#3B2F2A"; g.font="700 "+fs+"px 'Noto Sans KR',sans-serif"; g.textAlign="left"; g.fillText("조명 배치 · 주황 전구색 / 노랑 주백색 / 파랑 주광색",bx+fs*.6,by+fs*1.4);
-    g.font="500 "+fs+"px 'Noto Sans KR',sans-serif"; L.forEach((t,j)=>g.fillText("· "+t,bx+fs*.6,by+fs*1.4+fs*1.5*(j+1)));
+    g.fillStyle="#3B2F2A"; g.font="700 "+fs+"px 'Pretendard Variable', 'Noto Sans KR',sans-serif"; g.textAlign="left"; g.fillText("조명 배치 · 주황 전구색 / 노랑 주백색 / 파랑 주광색",bx+fs*.6,by+fs*1.4);
+    g.font="500 "+fs+"px 'Pretendard Variable', 'Noto Sans KR',sans-serif"; L.forEach((t,j)=>g.fillText("· "+t,bx+fs*.6,by+fs*1.4+fs*1.5*(j+1)));
     return c.toDataURL("image/jpeg",.75); }catch(e){ return ""; } }
   function snapshot(){ const p=P(), v=id=>$(id).value.trim();
     return { cust:{name:v("custName"),phone:v("custPhone"),addr:v("custAddr"),staff:v("custStaff")}, memo:v("memoInput"),

@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>작업 사진 보관함 · 데코브라이트</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
 <link rel="stylesheet" href="common.css">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg">
@@ -31,8 +30,8 @@
 .baguide{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;margin:8px 0;padding:12px 14px;border-radius:12px;background:#2a211d;color:#fff;font-size:17px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .ph.pick{outline:4px solid #E0952B;outline-offset:-4px}
 </style>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin="anonymous" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600;700&display=swap" crossorigin="anonymous" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="design.css">
 <script src="design.js" defer></script>
 </head>
@@ -131,11 +130,11 @@
     var c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d'); x.fillStyle = '#1f1814'; x.fillRect(0, 0, W, H);
     I.forEach(function (im, k) { var dx = port ? k * cw : 0, dy = port ? 0 : k * ch, r = Math.max(cw / im.width, ch / im.height), sw = cw / r, sh = ch / r;
       x.drawImage(im, (im.width - sw) / 2, (im.height - sh) / 2, sw, sh, dx, dy, cw, ch);
-      x.fillStyle = k ? '#E0952B' : 'rgba(20,15,12,.82)'; x.fillRect(dx + 18, dy + 18, 230, 64); x.fillStyle = '#fff'; x.font = '800 34px "Noto Sans KR", sans-serif'; x.textBaseline = 'middle'; x.fillText(k ? '시공 후' : '시공 전', dx + 36, dy + 51);
-      x.font = '700 18px "Noto Sans KR", sans-serif'; x.fillText(k ? 'AFTER' : 'BEFORE', dx + 160, dy + 52); });
+      x.fillStyle = k ? '#E0952B' : 'rgba(20,15,12,.82)'; x.fillRect(dx + 18, dy + 18, 230, 64); x.fillStyle = '#fff'; x.font = '800 34px "Pretendard Variable", "Noto Sans KR", sans-serif'; x.textBaseline = 'middle'; x.fillText(k ? '시공 후' : '시공 전', dx + 36, dy + 51);
+      x.font = '700 18px "Pretendard Variable", "Noto Sans KR", sans-serif'; x.fillText(k ? 'AFTER' : 'BEFORE', dx + 160, dy + 52); });
     if (port) { x.fillStyle = '#fff'; x.fillRect(cw - 2, 0, 4, ch); } else { x.fillStyle = '#fff'; x.fillRect(0, ch - 2, W, 4); }
-    var s = DECO.settings(); x.fillStyle = '#f3c98a'; x.font = '800 30px "Noto Sans KR", sans-serif'; x.textBaseline = 'middle'; x.fillText(s.company + ' · ' + (s.slogan || '간접조명 · 실링팬'), 28, H - foot / 2);
-    x.fillStyle = '#fff'; x.font = '700 26px "Noto Sans KR", sans-serif'; x.textAlign = 'right'; x.fillText(s.phone || '', W - 28, H - foot / 2);
+    var s = DECO.settings(); x.fillStyle = '#f3c98a'; x.font = '800 30px "Pretendard Variable", "Noto Sans KR", sans-serif'; x.textBaseline = 'middle'; x.fillText(s.company + ' · ' + (s.slogan || '간접조명 · 실링팬'), 28, H - foot / 2);
+    x.fillStyle = '#fff'; x.font = '700 26px "Pretendard Variable", "Noto Sans KR", sans-serif'; x.textAlign = 'right'; x.fillText(s.phone || '', W - 28, H - foot / 2);
     return new Promise(function (ok) { c.toBlob(ok, 'image/jpeg', .9); }); }); }
   var vu = null;
   // 고르기 모드: 사진을 누르면 열지 않고 고름
@@ -185,7 +184,7 @@
         c2.toBlob(function (bl) { DECO.photoAdd({ blob: bl, w: W0, h: H0, job: cur.job, stage: cur.stage, memo: '[표시] ' + (cur.memo || ''), taken: Date.now() }).then(function () { ov.remove(); close(); load(); say('✏️ 표시한 사진을 새로 저장했습니다 (원래 사진은 그대로).'); }); }, 'image/jpeg', .9); } }); });
   $('vlab').addEventListener('click', function () { if (!cur) return; var im = $('vimg'), S = DECO.settings(), W = im.naturalWidth, H = im.naturalHeight; if (!W) return;
     var c = document.createElement('canvas'), g = c.getContext('2d'), fs = Math.max(22, Math.round(W / 34)), bh = Math.round(fs * 2.6); c.width = W; c.height = H + bh; g.drawImage(im, 0, 0);
-    g.fillStyle = '#2A1F17'; g.fillRect(0, H, W, bh); g.textBaseline = 'middle'; g.font = '700 ' + fs + "px 'Noto Sans KR', sans-serif"; g.fillStyle = '#fff'; g.textAlign = 'left';
+    g.fillStyle = '#2A1F17'; g.fillRect(0, H, W, bh); g.textBaseline = 'middle'; g.font = '700 ' + fs + "px 'Pretendard Variable', 'Noto Sans KR', sans-serif"; g.fillStyle = '#fff'; g.textAlign = 'left';
     var d = new Date(cur.taken || cur.added), ds = d.getFullYear() + '. ' + (d.getMonth() + 1) + '. ' + d.getDate() + '. ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
     g.fillText(ds + '  ·  ' + cur.stage + '  ·  ' + jobName(cur.job).split(' · ')[0], Math.round(fs * .7), H + bh / 2); g.textAlign = 'right'; g.fillStyle = '#F4B94A'; g.fillText(S.company || '데코브라이트', W - Math.round(fs * .7), H + bh / 2);
     c.toBlob(function (bl) { DECO.shareImg(bl, (S.company || 'deco') + '_' + DECO.ymd(d).replace(/-/g, '') + '_' + cur.stage.replace(/[^0-9A-Za-z가-힣]/g, '') + '.jpg', '').then(function (t) { var m = $('msg'); if (m) { m.className = 'msg'; m.textContent = t; } }); }, 'image/jpeg', .9); });

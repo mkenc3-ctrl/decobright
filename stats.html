@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>매출·계약 현황 · 데코브라이트</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
 <link rel="stylesheet" href="common.css">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg">
@@ -40,11 +39,12 @@ table.tb td.n{text-align:right;font-variant-numeric:tabular-nums}
 .pf{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:8px;align-items:end}
 .pf input,.pf select{font-size:16px;padding:8px;width:100%;box-sizing:border-box}
 .ponly{display:none}
+@media (max-width:700px){#payList .pr .h{flex-wrap:wrap}#payList .pr .h>span{display:flex;flex-wrap:wrap;gap:6px;white-space:normal!important;min-width:0}}
 @media print{body.app::before,.topnav,.noprint,.mbar button,#pay,#pay+.card,#backup,#backup+.card,.sub{display:none!important}.ponly{display:block;font-size:13px;margin-bottom:8px}.page{max-width:none;padding:0}.card{break-inside:avoid;box-shadow:none}.kpis{grid-template-columns:repeat(4,1fr)}}
 .lg i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
 </style>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin="anonymous" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600;700&display=swap" crossorigin="anonymous" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="design.css">
 <script src="design.js" defer></script>
 </head>
@@ -121,6 +121,14 @@ table.tb td.n{text-align:right;font-variant-numeric:tabular-nums}
 </div>
 <script src="common.js"></script>
 <script src="sync.js"></script>
+<script>
+// 돈 받을 것·줄 것을 먼저, 분석표는 접어 둠 (내용은 그대로)
+(function () { var pg = document.querySelector('.page'), H = [].slice.call(pg.querySelectorAll(':scope > h2.grp')), up = ['받을 돈', '이달 시공 정산', '아직 안 준 돈', '앞으로 4주', '이번 분기 부가세', '자료 백업'];
+  var is = function (h, w) { return h.textContent.replace(/[^가-힣0-9 ]/g, '').trim().indexOf(w) === 0; }, S = H.map(function (h) { return [h, DECO.sec(h)]; }), top = [], rest = [];
+  up.forEach(function (w) { S.forEach(function (x) { if (is(x[0], w)) top.push(x); }); }); S.forEach(function (x) { if (top.indexOf(x) < 0) rest.push(x); });
+  top.concat(rest).forEach(function (x) { x[1].forEach(function (e) { pg.appendChild(e); }); });
+  DECO.fold('분석표 더 보기 (' + rest.length + '개)', rest.reduce(function (a, x) { return a.concat(x[1]); }, [])); })();
+</script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); }, W = DECO.won, E = DECO.esc;

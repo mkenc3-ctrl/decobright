@@ -34,3 +34,10 @@ h1.t{font-family:'Noto Sans KR',sans-serif;font-weight:800;letter-spacing:-.02em
 .empty{padding:28px;text-align:center;color:var(--muted);background:#fff;border:1px dashed var(--bd)}
 .btn.big{font-size:16px;padding:12px 16px}
 .topnav + .brand{margin-top:6px}
+.dfold{margin:16px 0;width:100%;grid-column:1/-1}
+.dfold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;padding:8px 16px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:17px}
+.dfold>summary::-webkit-details-marker{display:none}
+.dfold>summary::after{content:'펼치기 ▾';font-size:14px;font-weight:700;color:#7E6410;white-space:nowrap}
+.dfold[open]>summary::after{content:'접기 ▴'}
+.dfold>div{padding-top:10px}
+@media print{.dfold>summary{display:none!important}}

@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>홍보 글 만들기 · 데코브라이트</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
 <link rel="stylesheet" href="common.css">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg">
@@ -22,8 +21,8 @@ h2.s{font-size:20px;margin:24px 0 8px;display:flex;justify-content:space-between
 .note{background:var(--warm-s);border-left:4px solid var(--warm);padding:10px 12px;font-size:15px;margin-top:14px}
 .ttl{font:inherit;font-size:18px;font-weight:700;width:100%;border:1px solid var(--bd);border-radius:10px;padding:10px 12px}
 </style>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" crossorigin="anonymous" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600;700&display=swap" crossorigin="anonymous" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="design.css">
 <script src="design.js" defer></script>
 </head>
@@ -188,7 +187,7 @@ h2.s{font-size:20px;margin:24px 0 8px;display:flex;justify-content:space-between
   $('ba').addEventListener('click', function () { var sl = sel2(), pick = function (st) { return sl.filter(function (p) { return p.stage === st; })[0] || photos.filter(function (p) { return p.stage === st; })[0]; }, A = pick('시공 전'), B = pick('시공 후');
     if (!A || !B) { say('이 현장에 「시공 전」과 「시공 후」 사진이 한 장씩은 있어야 합니다.', true); return; }
     var ld = function (p) { return new Promise(function (ok, no) { var u = URL.createObjectURL(p.blob), im = new Image(); im.onload = function () { ok(im); setTimeout(function () { URL.revokeObjectURL(u); }, 1000); }; im.onerror = no; im.src = u; }); };
-    say('그림을 만드는 중…'); Promise.all([ld(A), ld(B)]).then(function (I) { var W = 1080, H = 1350, top = 110, bot = 90, h = (H - top - bot - 12) / 2, c = document.createElement('canvas'), g = c.getContext('2d'), F = "'Noto Sans KR', sans-serif";
+    say('그림을 만드는 중…'); Promise.all([ld(A), ld(B)]).then(function (I) { var W = 1080, H = 1350, top = 110, bot = 90, h = (H - top - bot - 12) / 2, c = document.createElement('canvas'), g = c.getContext('2d'), F = "'Pretendard Variable', 'Noto Sans KR', sans-serif";
       c.width = W; c.height = H; g.fillStyle = '#2A1F17'; g.fillRect(0, 0, W, H);
       g.fillStyle = '#F4B94A'; g.font = '800 46px ' + F; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText((S.company || '데코브라이트') + ' 시공 전·후', W / 2, top / 2);
       I.forEach(function (im, i) { var y = top + i * (h + 12), r = Math.max(W / im.width, h / im.height), sw = W / r, sh = h / r; g.drawImage(im, (im.width - sw) / 2, (im.height - sh) / 2, sw, sh, 0, y, W, h);
