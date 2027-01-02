@@ -174,7 +174,7 @@ body.app.home .recent{margin-top:0}
   </section>
   <script>(function () { function d() { var b = document.getElementById('aiBox'), L = DECO.inbox ? DECO.inbox() : [], done = L.filter(function (x) { return x.st === 'done' && !x.ack; }).length, w = L.filter(function (x) { return x.st === 'wait'; }).length;
     b.hidden = !(done || w); b.textContent = done ? '🤖 AI 정리 끝 ' + done + '건 — 눌러서 확인 ›' : '⏳ AI 정리 대기 ' + w + '건 (오전·오후 10시)'; }
-    window.addEventListener('load', function () { d(); setInterval(d, 30000); if (window.DECO_SYNC) DECO_SYNC.on(function () { setTimeout(d, 300); }); }); })();</script>
+    document.addEventListener('DOMContentLoaded', function () { d(); setInterval(d, 30000); if (window.DECO_SYNC) DECO_SYNC.on(function () { setTimeout(d, 300); }); }); })();</script>
   <script>(function () { function k() { var el = document.getElementById('kpis'); if (!el || !window.DECO) return;
     var p = function (n) { return ('0' + n).slice(-2); }, d = new Date(), T = d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()), w = new Date(d.getTime() + 7 * 864e5), W = w.getFullYear() + '-' + p(w.getMonth() + 1) + '-' + p(w.getDate());
     var ev = (DECO.events ? DECO.events() : []).filter(function (e) { return e && !e._del; }), od = (DECO.orders ? DECO.orders() : []).filter(function (o) { return o && o.status !== '완료' && o.status !== '보류'; });
@@ -185,7 +185,7 @@ body.app.home .recent{margin-top:0}
     var dn = ['일', '월', '화', '수', '목', '금', '토'][d.getDay()];
     el.innerHTML = '<div class="kd"><b>' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일</b><span>' + dn + '요일</span></div>' +
       '<a href="calendar.html"><b>' + today + '</b><span>오늘 일정</span></a><a href="orders.html"><b>' + week + '</b><span>7일 안 시공</span></a><a href="list.html"><b>' + open + '</b><span>진행 중 견적</span></a>'; }
-    window.addEventListener('load', function () { k(); if (window.DECO_SYNC) DECO_SYNC.on(function () { setTimeout(k, 300); }); }); })();</script>
+    document.addEventListener('DOMContentLoaded', function () { k(); if (window.DECO_SYNC) DECO_SYNC.on(function () { setTimeout(k, 300); }); }); })();</script>
   <script>(function () { var t = document.getElementById('pbt'); function go() { var v = t.value.trim(); try { if (v) sessionStorage.setItem('deco-paste', v); } catch (e) {} location.href = 'paste.html'; }
     t.addEventListener('paste', function () { setTimeout(function () { if (t.value.trim()) go(); }, 50); }); document.getElementById('pbg').onclick = go;
     document.getElementById('pbf').onchange = function () { var f = this.files[0]; if (!f) return; var r = new FileReader(); r.onload = function () { t.value = String(r.result || '').replace(/^\uFEFF/, ''); go(); }; r.readAsText(f, 'utf-8'); }; })();</script>
@@ -325,8 +325,8 @@ body.app.home .recent{margin-top:0}
     function phx() { var b = document.getElementById('phBox'); if (!b || !DECO.photoAll) return; var lim = new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10), O = DECO.orders().filter(function (o) { return o.status === '완료' && o.quoteId && (o.workDate || '') >= lim; }); if (!O.length) { b.hidden = true; return; }
       DECO.photoAll().then(function (A) { var J = {}; A.forEach(function (p) { J[p.job] = 1; }); var N = O.filter(function (o) { return !J[o.quoteId]; }); if (!N.length) { b.hidden = true; return; }
         b.hidden = false; b.innerHTML = '📷 사진 없는 완료 현장 <b>' + N.length + '곳</b> (' + DECO.esc(N.slice(0, 3).map(function (o) { return o.name || '현장'; }).join(', ')) + ') — 홍보·보증용 사진을 올려 두세요 ›'; b.href = 'photos.html?job=' + encodeURIComponent(N[0].quoteId); }).catch(function () {}); }
-    window.addEventListener('load', function () { try { past(); phx(); } catch (e) {} });
-    window.addEventListener('load', function () { bal(); goal(); asb(); try { inqb(); setTimeout(inqb, 6000); } catch (e) {} try { care(); } catch (e) {} setTimeout(function () { try { care(); } catch (e) {} }, 8000); setTimeout(asb, 8000); setInterval(asb, 60000); chk(); ok(); setTimeout(function () { chk(); ok(); }, 8000); setInterval(function () { chk(); ok(); }, 60000); }); })();
+    document.addEventListener('DOMContentLoaded', function () { try { past(); phx(); } catch (e) {} });
+    document.addEventListener('DOMContentLoaded', function () { bal(); goal(); asb(); try { inqb(); setTimeout(inqb, 6000); } catch (e) {} try { care(); } catch (e) {} setTimeout(function () { try { care(); } catch (e) {} }, 8000); setTimeout(asb, 8000); setInterval(asb, 60000); chk(); ok(); setTimeout(function () { chk(); ok(); }, 8000); setInterval(function () { chk(); ok(); }, 60000); }); })();
   </script>
   <section class="todo" id="todo" hidden aria-label="오늘 할 일"><h2>✅ 오늘 할 일</h2><ul id="todoL"></ul></section>
   <button type="button" class="syncbox brief" id="kEvening" style="background:#2B2440;border-color:#2B2440;color:#fff">🌙 오늘 마감 보고 카톡 <small style="color:#ddd">(저녁에 하루 정리)</small></button>
